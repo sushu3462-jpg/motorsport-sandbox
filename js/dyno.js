@@ -4,9 +4,9 @@
 const $=id=>document.getElementById(id);
 function curveFor(car){
  const e=car.engine||{}, maxT=Math.max(1,Number(e.torque)||180), peakT=Math.max(800,Number(e.peakTorqueRpm)||4200);
- const redline=Math.max(2500,Number((car.transmission&&car.transmission.redline)||car.redline)||6500);
+ const redline=Math.max(2500,Number((car.engineTune&&car.engineTune.revLimit)||(car.transmission&&car.transmission.redline)||car.redline)||6500);
  const setup=car.setup||{}, tune=car.engineTune||{};
- const forced=/turbo|supercharg|過給/i.test(String(e.type||""))||e.forcedInduction===true;
+ const installed=Array.isArray(car.aftermarket)?car.aftermarket:[];\n const forced=/turbo|supercharg|過給/i.test(String(e.type||""))||e.forcedInduction===true||installed.some(id=>/turbo|supercharger/.test(String(id)));
  const targetAfr=forced&&(Number(tune.boostPsi)||0)>0?11.8:12.8;
  const afrFactor=Math.max(.88,1-Math.abs((Number(tune.afr)||14.7)-targetAfr)*.012);
  const boostFactor=forced?1+(Number(tune.boostPsi)||0)*.018:1;
