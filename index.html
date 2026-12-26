@@ -213,7 +213,7 @@ function handleOnlineMessage(m){
 function renderOnline(){
  const hasRoom=!!onlineRoom;document.getElementById("roomCodeDisplay").textContent=hasRoom?onlineRoom.code:"------";
  document.getElementById("roomStatus").textContent=hasRoom?onlineRoom.status.toUpperCase():"NO ROOM";
- document.getElementById("readyBtn").disabled=!hasRoom||!onlineRoom.players.some(p=>p.hasVehicle)||onlineRoom.players.length!==2;
+ document.getElementById("readyBtn").disabled=!hasRoom||!onlineRoom.players.every(p=>p.hasVehicle)||onlineRoom.players.length!==2;
  document.getElementById("readyBtn").textContent=onlineReady?"READY ✓":"READY";
  document.getElementById("onlinePlayers").innerHTML=hasRoom?onlineRoom.players.map(p=>'<div class="car"><div class="car-name">'+esc(p.name)+'</div><div class="muted tiny">'+(p.hasVehicle?"Vehicle submitted":"No vehicle")+'</div><span class="pill '+(p.ready?"E":"")+'">'+(p.ready?"READY":"NOT READY")+'</span></div>').join(""):'<div class="muted">No active room.</div>';
 }
