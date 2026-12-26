@@ -58,7 +58,7 @@ function apply(car){
  c.weight=Math.max(200,Number(c.weight||1300)+weight);
  c.engineBuild=buildOf(c);
  c.engineBuildStats={durability:Math.round(durability/items.length),powerFactor:power,torqueFactor:torque,weight};
- if(items.some(p=>p.slot==="turbo"&&p.id!=="turbo_oem")){c.engine.forcedInduction=true;c.engine.type=String(c.engine.type||"")+" + Turbo";}
+ if(c.engineBuild.turbo!=="turbo_oem"){c.engine.forcedInduction=true;c.engine.type=String(c.engine.type||"")+" + Turbo";}
  return c;
 }
 function render(){
