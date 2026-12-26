@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10141d">
+<title>MOTORSPORT SANDBOX</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#141a25;--panel2:#1a2230;--line:#293448;--text:#edf2fa;--muted:#91a0b5;--accent:#ff653d;--cyan:#58d5e8;--green:#6de0a4;--yellow:#f3c96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#26364d 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#222c3c;color:var(--text);padding:9px 13px;border-radius:8px}button:hover{border-color:var(--accent);filter:brightness(1.1)}button.primary{background:var(--accent);border-color:var(--accent);color:#160d0a;font-weight:800}button:disabled{opacity:.45;cursor:not-allowed}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#0c111acc;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-weight:950;letter-spacing:.09em;font-size:17px}.brand span{color:var(--accent)}.status{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
+nav button{background:transparent;border-color:transparent;color:var(--muted)}nav button.active{background:#252f40;color:white;border-color:#3b4a62}
+main{max-width:1320px;margin:auto;padding:24px clamp(16px,4vw,48px) 70px}.page{display:none}.page.active{display:block}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.1;margin:0 0 8px}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}.sub{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(145deg,var(--panel),#111722);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.span3{grid-column:span 3}
+.stat{font-size:27px;font-weight:850;letter-spacing:-.04em}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.car-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.car{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px;cursor:pointer}.car.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.car-top{display:flex;justify-content:space-between;gap:8px}.car-name{font-size:16px;font-weight:800}.pill{font-size:10px;padding:3px 7px;border-radius:99px;background:#2a3547;color:#cbd7e8;white-space:nowrap}.pill.E{color:#7ddca9}.pill.D{color:#9ed7ee}.pill.C{color:#f1d07b}.pill.B{color:#ffb27b}.pill.A{color:#ff8a7d}.pill.S{color:#d8a6ff}.pill.X{color:#ff7baf}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.metric{background:#101722;padding:8px;border-radius:7px}.metric b{display:block;font-size:15px}.metric small{color:var(--muted);font-size:10px}
+label{display:block;color:var(--muted);font-size:12px;margin:11px 0 5px}input,select,textarea{width:100%;background:#0d131d;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:9px}input[type=range]{padding:0;accent-color:var(--accent)}textarea{min-height:190px;resize:vertical;font:12px/1.5 ui-monospace,monospace}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.sliderline{display:flex;justify-content:space-between;gap:8px;font-size:12px}.sliderline output{color:var(--cyan);font-variant-numeric:tabular-nums}
+.track{height:12px;background:#263244;border-radius:20px;overflow:hidden}.track>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--accent));width:0}
+.console{background:#080c12;border:1px solid var(--line);border-radius:9px;padding:13px;font:12px/1.7 ui-monospace,monospace;white-space:pre-wrap;min-height:80px;color:#b7c6d9}
+.race-stage{background:linear-gradient(180deg,#182333,#0b1018);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:hidden}.lane{height:54px;border-bottom:1px dashed #647287;position:relative;margin:7px 0}.lane:last-child{border:0}.runner{position:absolute;left:0;top:8px;font-size:22px;transition:left .08s linear}.finish{position:absolute;right:3%;top:0;height:100%;border-left:3px dashed white;opacity:.8}
+.notice{padding:11px 13px;border:1px solid #69572c;background:#2b2518;color:#f4d58b;border-radius:9px;margin-bottom:14px}.good{color:var(--green)}.bad{color:#ff907f}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}
+footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:var(--muted);font-size:11px}
+@media(max-width:850px){.span8,.span7,.span6,.span5,.span4,.span3{grid-column:span 12}.field-grid{grid-template-columns:1fr}header{position:static}.metrics{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.1.0 · LOCAL PROTOTYPE</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
+<nav id="tabs">
+<button class="active" data-page="garage">GARAGE</button><button data-page="tuning">TUNING</button><button data-page="race">RACE</button><button data-page="match">MATCHMAKING</button><button data-page="generator">JSON GENERATOR</button><button data-page="data">DATA / IMPORT</button>
+</nav>
+<main>
+<section class="page active" id="garage">
+<h1>YOUR GARAGE</h1><p class="sub">車両を集め、仕上げ、走らせる。車両データはJSONでいつでも追加できます。</p>
+<div class="grid">
+<div class="card span3"><div class="muted tiny">REGISTERED CARS</div><div class="stat" id="carCount">0</div></div>
+<div class="card span3"><div class="muted tiny">SELECTED CLASS</div><div class="stat" id="selectedClass">—</div></div>
+<div class="card span3"><div class="muted tiny">EST. POWER</div><div class="stat" id="selectedPower">—</div></div>
+<div class="card span3"><div class="muted tiny">EST. RATING</div><div class="stat" id="selectedRating">—</div></div>
+<div class="card span12"><div class="row between"><h2>VEHICLE COLLECTION</h2><div class="row"><button onclick="showPage('data')">＋ IMPORT JSON</button><button onclick="showPage('generator')">＋ CREATE CAR</button></div></div><div class="car-list" id="carList"></div></div>
+<div class="card span12"><div class="row between"><div><h2>SELECTED VEHICLE</h2><div class="muted tiny" id="selectedDescription">ガレージから車両を選択してください。</div></div><button onclick="showPage('tuning')">OPEN TUNING →</button></div><div id="selectedDetails" class="muted">No vehicle selected.</div></div>
+</div>
+</section>
+<section class="page" id="tuning">
+<h1>ENGINEERING BAY</h1><p class="sub">パワーだけじゃ勝てない。駆動・足回り・空力・ギア比を調整しよう。</p>
+<div class="grid"><div class="card span4"><h2>ACTIVE VEHICLE</h2><select id="tuneCar" onchange="selectCar(this.value)"></select><div id="tuneSummary" class="console" style="margin-top:12px">車両を選択してください。</div><div class="actions"><button onclick="resetTune()">RESET SETUP</button><button class="primary" onclick="saveTune()">SAVE SETUP</button></div></div>
+<div class="card span8"><h2>SETUP PARAMETERS</h2><div id="sliders" class="field-grid"></div></div>
+<div class="card span12"><h2>LIVE ESTIMATE</h2><div class="grid"><div class="span3"><div class="tiny muted">POWER</div><div class="stat" id="tPower">—</div></div><div class="span3"><div class="tiny muted">0–100 KM/H</div><div class="stat" id="tAccel">—</div></div><div class="span3"><div class="tiny muted">TOP SPEED</div><div class="stat" id="tTop">—</div></div><div class="span3"><div class="tiny muted">PERFORMANCE INDEX</div><div class="stat" id="tPI">—</div></div></div><p class="tiny">※数値はゲーム内の簡易推定値。実車の計測値・メーカー公称値ではありません。</p></div></div>
+</section>
+<section class="page" id="race">
+<h1>RACE CONTROL</h1><p class="sub">まずはCPUとのローカルレースでマシンを試そう。</p>
+<div class="grid"><div class="card span4"><h2>RACE SETTINGS</h2><label>YOUR CAR</label><select id="raceCar"></select><label>OPPONENT</label><select id="opponent"><option value="auto">AUTO MATCH</option><option value="rookie">ROOKIE CPU</option><option value="rival">RIVAL CPU</option><option value="pro">PRO CPU</option></select><label>EVENT</label><select id="event"><option value="drag">DRAG 400M</option><option value="sprint">SPRINT 3 KM</option><option value="circuit">CIRCUIT 3 LAPS</option></select><div class="actions"><button class="primary" id="raceButton" onclick="startRace()">START RACE</button></div><p class="tiny">レース結果はチューニング値と車両性能から算出されるゲーム内シミュレーションです。</p></div>
+<div class="card span8"><h2>LIVE TIMING</h2><div class="race-stage"><div class="tiny muted">PLAYER</div><div class="lane"><span class="runner" id="playerCarIcon">🏎️</span><div class="finish"></div></div><div class="tiny muted">CPU RIVAL</div><div class="lane"><span class="runner" id="cpuCarIcon">🚙</span><div class="finish"></div></div><div class="row between"><span id="raceStatus">READY</span><span id="raceClock">00:00.000</span></div></div><div id="raceResult" class="console" style="margin-top:12px">レースを開始すると、ここに結果が表示されます。</div></div></div>
+</section>
+<section class="page" id="match">
+<h1>COMPETITIVE GARAGE</h1><p class="sub">実力の近い相手と競うためのクラス・レーティング設計。</p>
+<div class="notice">オンライン対戦は現在未接続です。このビルドではマッチング評価とクラス判定を確認できます。実際の対人通信にはサーバー接続設定が必要です。</div>
+<div class="grid"><div class="card span4"><h2>YOUR PROFILE</h2><div class="tiny muted">SANDBOX DRIVER</div><div class="stat" id="ratingValue">1000</div><div class="muted">MATCH RATING</div><div class="metrics"><div class="metric"><b id="wins">0</b><small>WINS</small></div><div class="metric"><b id="losses">0</b><small>LOSSES</small></div><div class="metric"><b id="winrate">—</b><small>WIN RATE</small></div></div></div>
+<div class="card span8"><h2>CLASS LADDER</h2><table><thead><tr><th>CLASS</th><th>PERFORMANCE INDEX</th><th>RACE RULE</th></tr></thead><tbody><tr><td><b class="pill E">E</b></td><td>0–199</td><td>Entry</td></tr><tr><td><b class="pill D">D</b></td><td>200–349</td><td>Street</td></tr><tr><td><b class="pill C">C</b></td><td>350–499</td><td>Club</td></tr><tr><td><b class="pill B">B</b></td><td>500–649</td><td>Sport</td></tr><tr><td><b class="pill A">A</b></td><td>650–799</td><td>Pro</td></tr><tr><td><b class="pill S">S</b></td><td>800–949</td><td>Elite</td></tr><tr><td><b class="pill X">X</b></td><td>950+</td><td>Unlimited</td></tr></tbody></table></div>
+<div class="card span12"><h2>FAIR MATCHMAKING</h2><p class="muted">連勝・連敗で相手の強さを調整し、極端な実力差が続かないようにする設計。</p><div class="grid"><div class="span4"><b>Rating range</b><p class="muted tiny">基本は自分のレート ±100。待ち時間に応じて少しずつ拡大。</p></div><div class="span4"><b>Streak protection</b><p class="muted tiny">連勝時は上位帯を優先。連敗時は近い実力帯を優先。</p></div><div class="span4"><b>Class integrity</b><p class="muted tiny">クラス別レースではPI上限を適用。サンドボックスは制限なし。</p></div></div></div></div>
+</section>
+<section class="page" id="generator">
+<h1>VEHICLE JSON GENERATOR</h1><p class="sub">車両スペックを入力して、インポート可能なJSONを生成。</p>
+<div class="grid"><div class="card span6"><h2>VEHICLE SPECIFICATION</h2><div class="field-grid">
+<div><label>Manufacturer</label><input id="gMake" value="Nissan"></div><div><label>Vehicle name</label><input id="gName" value="Serena"></div>
+<div><label>Year</label><input id="gYear" type="number" value="2019"></div><div><label>Grade</label><input id="gGrade" value="Highway Star"></div>
+<div><label>Model / chassis</label><input id="gModel" value="C27"></div><div><label>Market</label><input id="gMarket" value="Japan"></div>
+<div><label>Engine code</label><input id="gEngine" value="MR20DD"></div><div><label>Displacement (cc)</label><input id="gDisplacement" type="number" value="1997"></div>
+<div><label>Power (PS)</label><input id="gPower" type="number" value="150"></div><div><label>Torque (Nm)</label><input id="gTorque" type="number" value="200"></div>
+<div><label>Weight (kg)</label><input id="gWeight" type="number" value="1650"></div><div><label>Drivetrain</label><select id="gDrive"><option>FF</option><option>FR</option><option>4WD</option><option>MR</option><option>RR</option></select></div>
+<div><label>Transmission</label><input id="gTrans" value="CVT"></div><div><label>Fuel</label><input id="gFuel" value="Petrol"></div>
+</div><div class="actions"><button class="primary" onclick="generateJSON()">GENERATE JSON</button></div></div>
+<div class="card span6"><div class="row between"><h2>OUTPUT</h2><button onclick="copyJSON()">COPY</button></div><textarea id="generatedJSON" spellcheck="false"></textarea><div class="actions"><button onclick="importGenerated()">ADD TO GARAGE</button><button onclick="downloadJSON()">DOWNLOAD .JSON</button></div></div></div>
+</section>
+<section class="page" id="data">
+<h1>DATA WORKSHOP</h1><p class="sub">JSONを貼り付けて車両を追加。複数車両をまとめて読み込めます。</p>
+<div class="grid"><div class="card span7"><h2>IMPORT VEHICLES</h2><label>Vehicle JSON / array of vehicles</label><textarea id="importJSON" placeholder='{"id":"example_car","manufacturer":"Example","name":"Model","year":2020,"grade":"Base","model":"X1","market":"Japan","engine":{"type":"1.5T","displacement":1498,"power":150,"torque":250},"weight":1300,"drivetrain":"FF","transmission":"6MT"}'></textarea><div class="actions"><button class="primary" onclick="importJSON()">IMPORT JSON</button><button onclick="exportAll()">EXPORT GARAGE</button><button onclick="loadExample()">LOAD EXAMPLE</button></div><div id="importMessage" class="tiny muted" style="margin-top:10px"></div></div>
+<div class="card span5"><h2>DATA FORMAT</h2><div class="console">Required:
+id, manufacturer, name, year,
+grade, engine, weight, drivetrain
+
+engine:
+type, displacement, power, torque
+
+Optional:
+model, market, transmission, fuel,
+notes, source, setup
+
+複数台の場合はJSON配列 [] で指定。</div><p class="tiny">同じIDの車両を再インポートすると上書き更新します。IDが異なる車両は別車両として登録されます。</p></div>
+<div class="card span12"><h2>GARAGE DATA</h2><div id="dataTable"></div></div></div>
+</section>
+</main>
+<footer>MOTORSPORT SANDBOX · Experimental build 0.1.0 · Simulation estimates are for gameplay only. Online multiplayer is not active in this build.</footer>
+<script>
+const STORAGE_KEY="motorsportSandbox.v1";
+const DEFAULT_SETUP={ecu:0,boost:0,intake:0,exhaust:0,tires:0,suspension:0,brakes:0,aero:0,weight:0,finalDrive:0};
+const PARAMS=[
+["ecu","ECU tune",-3,8,"%"],["boost","Boost / engine tune",-5,15,"%"],["intake","Intake",-2,4,"%"],["exhaust","Exhaust",-2,5,"%"],
+["tires","Tire grip",0,20,"%"],["suspension","Suspension",-10,15,"%"],["brakes","Brake performance",0,20,"%"],["aero","Aerodynamic load",-10,20,"%"],["weight","Weight reduction",0,15,"%"],["finalDrive","Final drive",-10,15,"%"]
+];
+let state=loadState(),selectedId=null,raceTimer=null;
+function loadState(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.cars))return {...x,stats:x.stats||{rating:1000,wins:0,losses:0}}}catch(e){}return {cars:[],stats:{rating:1000,wins:0,losses:0}}}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById("saveState").textContent="SAVED LOCALLY"}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(s){return String(s||"car").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
+function validCar(c){if(!c||typeof c!=="object"||Array.isArray(c))throw Error("各車両はJSONオブジェクトで指定してください");for(const k of ["manufacturer","name","year","grade","engine","weight","drivetrain"])if(c[k]===undefined||c[k]===null||c[k]==="")throw Error("必須項目がありません: "+k);for(const k of ["type","displacement","power","torque"])if(c.engine[k]===undefined)throw Error("engine."+k+" が必要です");if(!(Number(c.year)>1885&&Number(c.year)<2100)||!(Number(c.weight)>100)||!(Number(c.engine.power)>0)||!(Number(c.engine.torque)>0))throw Error("年式・重量・出力・トルクの数値を確認してください");return {...c,id:String(c.id||uid(c.manufacturer+"_"+c.name+"_"+c.year+"_"+c.grade)),year:Number(c.year),weight:Number(c.weight),engine:{...c.engine,displacement:Number(c.engine.displacement),power:Number(c.engine.power),torque:Number(c.engine.torque)},setup:{...DEFAULT_SETUP,...(c.setup||{})}}}
+function importCars(data){const arr=Array.isArray(data)?data:[data];if(!arr.length)throw Error("車両データが空です");const normalized=arr.map(validCar);for(const c of normalized){const i=state.cars.findIndex(x=>x.id===c.id);if(i>=0)state.cars[i]=c;else state.cars.push(c)}if(!selectedId)selectedId=normalized[0].id;persist();render();return normalized.length}
+function classFor(pi){return pi<200?"E":pi<350?"D":pi<500?"C":pi<650?"B":pi<800?"A":pi<950?"S":"X"}
+function performance(c){const s={...DEFAULT_SETUP,...c.setup};const p=c.engine.power*(1+(s.ecu+s.boost+s.intake+s.exhaust)/100);const w=c.weight*(1-s.weight/100);const grip=1+s.tires/100;const drive=c.drivetrain==="4WD"?1.04:c.drivetrain==="FR"?1.01:1;const accel= Math.max(2.2,Math.sqrt(w/Math.max(30,p*drive*grip))*3.4);const top= Math.max(90,Math.pow(Math.max(40,p*1.8),.47)*15*(1+s.aero/250)*(1+s.finalDrive/180));const pi=Math.round(p*1.05+(grip-1)*220+(s.suspension+s.brakes)*2+s.aero*1.5+(s.weight*2)+(top-100)*.45);return {power:p,weight:w,accel,top,pi:Math.max(0,pi)}}
+function selected(){return state.cars.find(c=>c.id===selectedId)||state.cars[0]||null}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="tuning")renderTuning();if(id==="race"||id==="garage"||id==="data")render()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function selectCar(id){if(state.cars.some(c=>c.id===id))selectedId=id;render();renderTuning()}
+function render(){const car=selected();document.getElementById("carCount").textContent=state.cars.length;document.getElementById("selectedClass").textContent=car?classFor(performance(car).pi):"—";document.getElementById("selectedPower").textContent=car?Math.round(performance(car).power)+" PS":"—";document.getElementById("selectedRating").textContent=car?performance(car).pi:"—";
+document.getElementById("carList").innerHTML=state.cars.length?state.cars.map(c=>{const p=performance(c),cl=classFor(p.pi);return '<div class="car '+(car&&car.id===c.id?'selected':'')+'" onclick="selectCar(\''+esc(c.id)+'\')"><div class="car-top"><div class="car-name">'+esc(c.manufacturer)+' '+esc(c.name)+'</div><span class="pill '+cl+'">'+cl+'</span></div><div class="muted tiny">'+esc(c.year)+' · '+esc(c.grade)+' · '+esc(c.model||"")+'</div><div class="metrics"><div class="metric"><b>'+Math.round(p.power)+'</b><small>PS</small></div><div class="metric"><b>'+Math.round(p.weight)+'</b><small>KG</small></div><div class="metric"><b>'+p.pi+'</b><small>PI</small></div></div></div>'}).join(""):'<div class="muted">まだ車両がありません。JSONをインポートするか、ジェネレーターで作成しよう！</div>';
+document.getElementById("selectedDescription").textContent=car?car.year+" "+car.grade+" · "+car.engine.type+" · "+car.drivetrain:"ガレージから車両を選択してください。";
+document.getElementById("selectedDetails").innerHTML=car?'<div class="metrics"><div class="metric"><b>'+esc(car.engine.displacement)+' cc</b><small>DISPLACEMENT</small></div><div class="metric"><b>'+esc(car.engine.torque)+' Nm</b><small>TORQUE</small></div><div class="metric"><b>'+esc(car.transmission||"—")+'</b><small>TRANSMISSION</small></div></div><div class="actions"><button onclick="removeCar(\''+esc(car.id)+'\')">REMOVE VEHICLE</button></div>':'No vehicle selected.';
+fillCarSelect("tuneCar");fillCarSelect("raceCar");fillCarSelect("opponentCar",true);document.getElementById("ratingValue").textContent=state.stats.rating;document.getElementById("wins").textContent=state.stats.wins;document.getElementById("losses").textContent=state.stats.losses;const total=state.stats.wins+state.stats.losses;document.getElementById("winrate").textContent=total?Math.round(state.stats.wins/total*100)+"%":"—";renderDataTable()}
+function fillCarSelect(id,opponent=false){const el=document.getElementById(id);if(!el)return;const old=el.value;el.innerHTML=state.cars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.manufacturer+' '+c.name+' '+c.grade)+'</option>').join("");if(!state.cars.length)el.innerHTML='<option value="">No cars</option>';if(state.cars.some(c=>c.id===old))el.value=old;else if(state.cars.some(c=>c.id===selectedId))el.value=selectedId}
+function removeCar(id){if(!confirm("この車両をガレージから削除しますか？"))return;state.cars=state.cars.filter(c=>c.id!==id);if(selectedId===id)selectedId=state.cars[0]?.id||null;persist();render()}
+function renderTuning(){const c=selected();if(!c)return;document.getElementById("tuneCar").value=c.id;document.getElementById("sliders").innerHTML=PARAMS.map(([k,n,min,max,unit])=>'<div><div class="sliderline"><label for="s_'+k+'">'+n+'</label><output id="o_'+k+'">'+Number(c.setup[k]||0)+unit+'</output></div><input id="s_'+k+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+Number(c.setup[k]||0)+'" oninput="updateSetup(\''+k+'\',this.value)"></div>').join("");updateTuneStats()}
+function updateSetup(k,v){const c=selected();if(!c)return;c.setup[k]=Number(v);document.getElementById("o_"+k).textContent=v+"%";updateTuneStats()}
+function updateTuneStats(){const c=selected();if(!c)return;const p=performance(c);document.getElementById("tuneSummary").textContent=c.manufacturer+" "+c.name+"\n"+c.year+" "+c.grade+"\n"+c.engine.type+" · "+c.drivetrain+"\nPI "+p.pi+" / CLASS "+classFor(p.pi);document.getElementById("tPower").textContent=Math.round(p.power)+" PS";document.getElementById("tAccel").textContent=p.accel.toFixed(2)+" s*";document.getElementById("tTop").textContent=Math.round(p.top)+" km/h*";document.getElementById("tPI").textContent=p.pi+" ("+classFor(p.pi)+")"}
+function saveTune(){persist();render();alert("セットアップを保存しました。")}
+function resetTune(){const c=selected();if(!c)return;c.setup={...DEFAULT_SETUP};persist();renderTuning()}
+function startRace(){const player=state.cars.find(c=>c.id===document.getElementById("raceCar").value);if(!player){alert("先に車両を登録してください");return}if(raceTimer)clearInterval(raceTimer);const pp=performance(player),mode=document.getElementById("opponent").value;const factor=mode==="rookie"?.76:mode==="pro"?1.13:mode==="rival"?1.0:.88+Math.random()*.24;const cp={...pp,pi:Math.max(0,pp.pi*factor),accel:pp.accel/factor,top:pp.top*factor};const event=document.getElementById("event").value;const duration=(event==="drag"?Math.max(5,pp.accel*1.8+5):event==="sprint"?Math.max(13,pp.accel*3+10):Math.max(25,pp.accel*6+20));let t=0;document.getElementById("raceButton").disabled=true;document.getElementById("raceStatus").textContent="RACE IN PROGRESS";document.getElementById("raceResult").textContent="スタート！";document.getElementById("playerCarIcon").style.left="0%";document.getElementById("cpuCarIcon").style.left="0%";const start=performanceNow();raceTimer=setInterval(()=>{t=Math.min(1,(performanceNow()-start)/(duration*1000));const ease=x=>1-Math.pow(1-x,2.3);const playerPos=ease(t)*97,cpuPos=ease(Math.min(1,t*factor*.98))*97;document.getElementById("playerCarIcon").style.left=playerPos+"%";document.getElementById("cpuCarIcon").style.left=cpuPos+"%";document.getElementById("raceClock").textContent=(t*duration).toFixed(3)+" s";if(t>=1){clearInterval(raceTimer);raceTimer=null;document.getElementById("raceButton").disabled=false;const win=playerPos>=cpuPos;state.stats.rating=Math.max(100,Math.round(state.stats.rating+(win?18:-14)));if(win)state.stats.wins++;else state.stats.losses++;persist();render();document.getElementById("raceStatus").textContent=win?"PLAYER WIN":"CPU WIN";document.getElementById("raceResult").textContent=(win?"🏆 YOU WIN":"🏁 CPU WINS")+"\n"+player.manufacturer+" "+player.name+" · PI "+pp.pi+" ("+classFor(pp.pi)+")\nOpponent strength: "+Math.round(cp.pi)+" PI\nRating: "+state.stats.rating+"\n\n※演出用の簡易レース計算。オンライン対戦ではありません。"}} ,50)}
+function performanceNow(){return (typeof performance!=="undefined"?performance.now():Date.now())}
+function generateJSON(){const v={id:uid(document.getElementById("gMake").value+"_"+document.getElementById("gName").value+"_"+document.getElementById("gYear").value+"_"+document.getElementById("gGrade").value),manufacturer:document.getElementById("gMake").value.trim(),name:document.getElementById("gName").value.trim(),year:Number(document.getElementById("gYear").value),grade:document.getElementById("gGrade").value.trim(),model:document.getElementById("gModel").value.trim(),market:document.getElementById("gMarket").value.trim(),engine:{type:document.getElementById("gEngine").value.trim(),displacement:Number(document.getElementById("gDisplacement").value),power:Number(document.getElementById("gPower").value),torque:Number(document.getElementById("gTorque").value)},weight:Number(document.getElementById("gWeight").value),drivetrain:document.getElementById("gDrive").value,transmission:document.getElementById("gTrans").value,fuel:document.getElementById("gFuel").value};document.getElementById("generatedJSON").value=JSON.stringify(v,null,2)}
+function copyJSON(){const t=document.getElementById("generatedJSON");if(!t.value)generateJSON();navigator.clipboard?.writeText(t.value).then(()=>alert("JSONをコピーしました")).catch(()=>{t.select();document.execCommand("copy")})}
+function importGenerated(){try{const n=importCars(JSON.parse(document.getElementById("generatedJSON").value));document.getElementById("importMessage").textContent=n+"台を登録しました";showPage("garage")}catch(e){alert(e.message)}}
+function downloadJSON(){const t=document.getElementById("generatedJSON");if(!t.value)generateJSON();const a=document.createElement("a"),u=URL.createObjectURL(new Blob([t.value],{type:"application/json"}));a.href=u;a.download="vehicle.json";a.click();URL.revokeObjectURL(u)}
+function importJSON(){try{const n=importCars(JSON.parse(document.getElementById("importJSON").value));document.getElementById("importMessage").textContent="成功: "+n+"台を登録・更新しました。";document.getElementById("importJSON").value=""}catch(e){document.getElementById("importMessage").textContent="エラー: "+e.message}}
+function exportAll(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(state.cars,null,2)],{type:"application/json"}));a.href=u;a.download="motorsport-sandbox-garage.json";a.click();URL.revokeObjectURL(u)}
+function loadExample(){document.getElementById("importJSON").value=JSON.stringify([{id:"nissan_serena_c27_2019_hws",manufacturer:"Nissan",name:"Serena",year:2019,grade:"Highway Star",model:"C27",market:"Japan",engine:{type:"MR20DD",displacement:1997,power:150,torque:200},weight:1650,drivetrain:"FF",transmission:"CVT",fuel:"Petrol"}],null,2)}
+function renderDataTable(){const el=document.getElementById("dataTable");if(!el)return;el.innerHTML=state.cars.length?'<table><thead><tr><th>VEHICLE</th><th>YEAR / GRADE</th><th>POWER</th><th>WEIGHT</th><th>CLASS</th></tr></thead><tbody>'+state.cars.map(c=>{const p=performance(c);return '<tr><td>'+esc(c.manufacturer+' '+c.name)+'</td><td>'+esc(c.year+' / '+c.grade)+'</td><td>'+Math.round(p.power)+' PS</td><td>'+Math.round(p.weight)+' kg</td><td>'+classFor(p.pi)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted">No registered vehicles.</p>'}
+function copyText(t){navigator.clipboard?.writeText(t)}
+generateJSON();render();
+</script>
+</body>
+</html>
