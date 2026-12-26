@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 </style>
 </head>
 <body>
-<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.5.0 · ENGINE BUILD LAB</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
+<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.6.0 · DISPLACEMENT LAB</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
 <nav id="tabs">
 <button class="active" data-page="garage">GARAGE</button><button data-page="tuning">TUNING</button><button data-page="dyno">DYNO LAB</button><button data-page="engine">ENGINE LAB</button><button data-page="enginebuild">ENGINE BUILD</button><button data-page="race">RACE</button><button data-page="online">ONLINE</button><button data-page="match">MATCHMAKING</button><button data-page="generator">JSON GENERATOR</button><button data-page="data">DATA / IMPORT</button>
 </nav>
@@ -67,7 +67,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 <div class="card span8"><h2>CALIBRATION PARAMETERS</h2><p class="tiny muted">スライダーを動かして設定。DYNO LABで変化を比較しよう。</p><div id="engineControls" class="grid"></div></div>
 <div class="card span12"><h2>ENGINEERING NOTES</h2><p class="muted">これはゲーム用の簡易チューニングモデルです。空燃比・点火時期・過給圧の安全値は実車のエンジン、燃料、吸排気温度、ノック制御などで異なります。現実の整備・ECU書換えの指示値として使用しないでください。</p></div></div></section>
 <section class="page" id="enginebuild">
-<h1>ENGINE BUILD LAB</h1><p class="sub">エンジン内部を12系統に分けて組み替え。選んだパーツは車両ごとに保存され、出力・トルク・重量・耐久指数に反映されます。</p>
+<h1>ENGINE BUILD LAB</h1><p class="sub">エンジン内部12系統の交換に加え、ボア径・ストロークを調整して排気量を変更。変更は車両ごとに保存され、出力・トルク・重量・耐久指数に反映されます。</p>
 <div class="grid"><div class="card span4"><h2>BUILD SUMMARY</h2><div id="engineBuildSummary" class="console">車両を選択してください。</div><div class="actions"><button onclick="resetEngineBuild()">全パーツを標準仕様に戻す</button><button class="primary" onclick="showPage('dyno')">DYNOで確認 →</button></div></div>
 <div class="card span8"><h2>BUILD GUIDE</h2><p class="muted">各系統でパーツを1つ選択できます。同じ系統の交換は前のパーツと入れ替わります。標準仕様も選択可能。パーツ価格・性能補正・耐久指数はゲーム内バランス用の架空データです。</p><p class="tiny muted">ターボ換装はゲーム内で過給機構ありとして扱います。実車の適合性・強度・安全性を示すものではありません。</p></div>
 <div class="card span12"><div class="row between"><h2>INTERNAL COMPONENTS</h2><span class="pill">12 SYSTEMS</span></div><div id="engineBuildParts" class="grid"></div></div><div id="engineGeometry" class="span12"></div></div></section>
