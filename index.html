@@ -253,3 +253,9 @@ function renderOnline(){
  document.getElementById("readyBtn").textContent=onlineReady?"READY ✓":"READY";
  document.getElementById("onlinePlayers").innerHTML=hasRoom?onlineRoom.players.map(p=>'<div class="car"><div class="car-name">'+esc(p.name)+'</div><div class="muted tiny">'+(p.hasVehicle?"Vehicle submitted":"No vehicle")+'</div><span class="pill '+(p.ready?"E":"")+'">'+(p.ready?"READY":"NOT READY")+'</span></div>').join(""):'<div class="muted">No active room.</div>';
 }
+function copyRoomCode(){if(!onlineRoom?.code)return onlineLog("先にルームを作成または参加してください。");copyText(onlineRoom.code);document.getElementById("onlineResult").textContent="ルームコード "+onlineRoom.code+" をコピーしました。"}
+generateJSON();render();renderOnline();
+try{const savedOnlineUrl=localStorage.getItem("msandbox_ws_url");if(savedOnlineUrl)document.getElementById("wsUrl").value=savedOnlineUrl;setTimeout(connectOnline,250)}catch(e){setTimeout(connectOnline,250)}
+</script>
+</body>
+</html>
