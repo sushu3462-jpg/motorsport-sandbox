@@ -15,15 +15,23 @@ The server listens on port 8080 by default. Health check: `http://localhost:8080
 
 Open the GitHub Pages client (or `index.html` locally), select **ONLINE**, and connect to `ws://localhost:8080`. Both players connect to the same server, create/join the six-character room code, select a car, send the vehicle, then both press READY.
 
-## Deploy as a separate web service
+## Deploy on Render (recommended for the prototype)
 
-For a Node hosting provider such as Render:
-1. Create a new Web Service connected to this repository.
-2. Set the root directory to the repository root.
-3. Build command: `npm install`.
-4. Start command: `npm start`.
-5. The provider must support persistent WebSocket connections and provide a public HTTPS/WSS endpoint.
-6. Copy the service's secure WebSocket URL (usually `wss://...`) into the game's **ONLINE** connection field.
+A root-level `render.yaml` Blueprint is included. It defines the Node.js WebSocket service in the Singapore region, uses the free plan, runs `npm install` / `npm start`, and checks `/health`.
+
+1. Sign in to [Render](https://render.com/).
+2. Choose **New → Blueprint** and connect the GitHub repository `sushu3462-jpg/motorsport-sandbox`.
+3. Review the `motorsport-sandbox-match` service from `render.yaml`, then create/apply it.
+4. Wait for the first deploy to finish. Open the service page and copy its public hostname, for example `https://YOUR-SERVICE.onrender.com`.
+5. In the game **ONLINE** tab, enter the matching secure WebSocket address: `wss://YOUR-SERVICE.onrender.com`, then press **CONNECT** once.
+
+The game remembers this URL in that browser and attempts to reconnect automatically on later visits. Both players must use the same WSS address. The service redeploys automatically when changes are pushed to `main`.
+
+### Free-plan behavior
+
+Render's free web services can sleep after 15 minutes without traffic and may take about a minute to wake. The game sends a small heartbeat while connected, but a sleeping service can still require a wake-up on the next connection. Free instances can restart, and rooms are memory-only, so an active room is lost if the server restarts. See [Render's free instance limits](https://render.com/docs/free).
+
+GitHub Pages serves the static game client only; it cannot run this Node process.
 
 GitHub Pages serves the static game client only; it cannot run this Node process.
 
