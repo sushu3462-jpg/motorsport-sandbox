@@ -91,8 +91,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 <div class="card span12 step-card">
  <div class="step-head"><span class="step-number">3</span><div class="step-title">車を選んでレース準備</div></div>
  <p class="step-help">ガレージの車を選んで登録し、相手も準備できたらREADYを押します。</p>
- <div id="onlineGarageHint" class="notice" style="margin-bottom:12px">ガレージに車がない場合は、先に車両を登録してください。</div> <label>対戦に使う車</label><select id="onlineCar"></select>
- <div class="actions"><button onclick="sendOnlineVehicle()">選んだ車を登録する</button><button class="primary" id="readyBtn" onclick="toggleOnlineReady()" disabled>準備OK（READY）</button><button onclick="showPage('garage')">ガレージを開く</button></div>
+ <div id="onlineGarageHint" class="notice" style="margin-bottom:12px">ガレージに車がない場合は、先に車両を登録してください。</div> <label>対戦に使う車</label><select id="onlineCar"></select> <div class="actions"><button onclick="sendOnlineVehicle()">選んだ車を登録する</button><button class="primary" id="readyBtn" onclick="toggleOnlineReady()" disabled>準備OK（READY）</button><button onclick="showPage('garage')">ガレージを開く</button></div>
  <div id="onlineEntryStatus" class="console" style="margin-top:12px">ルームに参加すると車を登録できます。</div>
 </div>
 <div class="card span12">
@@ -151,8 +150,7 @@ const PARAMS=[
 ["tires","Tire grip",0,20,"%"],["suspension","Suspension",-10,15,"%"],["brakes","Brake performance",0,20,"%"],["aero","Aerodynamic load",-10,20,"%"],["weight","Weight reduction",0,15,"%"],["finalDrive","Final drive",-10,15,"%"]
 ];
 let state=loadState(),selectedId=null,raceTimer=null,onlineSocket=null,onlineRoom=null,onlineReady=false,onlineVehicleSent=false,onlineHeartbeatTimer=null;function loadState(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.cars))return {...x,stats:x.stats||{rating:1000,wins:0,losses:0}}}catch(e){}return {cars:[],stats:{rating:1000,wins:0,losses:0}}}
-function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById("saveState").textContent="SAVED LOCALLY"}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById("saveState").textContent="SAVED LOCALLY"}function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function uid(s){return String(s||"car").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
 function validCar(c){if(!c||typeof c!=="object"||Array.isArray(c))throw Error("各車両はJSONオブジェクトで指定してください");for(const k of ["manufacturer","name","year","grade","engine","weight","drivetrain"])if(c[k]===undefined||c[k]===null||c[k]==="")throw Error("必須項目がありません: "+k);for(const k of ["type","displacement","power","torque"])if(c.engine[k]===undefined)throw Error("engine."+k+" が必要です");if(!(Number(c.year)>1885&&Number(c.year)<2100)||!(Number(c.weight)>100)||!(Number(c.engine.power)>0)||!(Number(c.engine.torque)>0))throw Error("年式・重量・出力・トルクの数値を確認してください");return {...c,id:String(c.id||uid(c.manufacturer+"_"+c.name+"_"+c.year+"_"+c.grade)),year:Number(c.year),originCountry:String(c.originCountry||c.country||inferOriginCountry(c.manufacturer)),weight:Number(c.weight),engine:{...c.engine,displacement:Number(c.engine.displacement),power:Number(c.engine.power),torque:Number(c.engine.torque)},setup:{...DEFAULT_SETUP,...(c.setup||{})}}}
 function importCars(data){const arr=Array.isArray(data)?data:[data];if(!arr.length)throw Error("車両データが空です");const normalized=arr.map(validCar);for(const c of normalized){const i=state.cars.findIndex(x=>x.id===c.id);if(i>=0)state.cars[i]=c;else state.cars.push(c)}if(!selectedId)selectedId=normalized[0].id;persist();render();return normalized.length}
@@ -176,7 +174,8 @@ function removeAftermarket(id){const c=selected();if(!c)return;c.aftermarket=(c.
 function updateSetup(k,v){const c=selected();if(!c)return;c.setup[k]=Number(v);document.getElementById("o_"+k).textContent=v+"%";updateTuneStats()}
 function updateTuneStats(){const c=selected();if(!c)return;const p=carPerformance(c);document.getElementById("tuneSummary").textContent=c.manufacturer+" "+c.name+"\n"+c.year+" "+c.grade+"\n"+c.engine.type+" · "+c.drivetrain+"\nPI "+p.pi+" / CLASS "+classFor(p.pi)+"\n400m "+(p.quarterMile?p.quarterMile+" s":"N/A");document.getElementById("tPower").textContent=Math.round(p.power)+" PS";document.getElementById("tAccel").textContent=p.accel?p.accel.toFixed(2)+" s":"N/A";document.getElementById("tTop").textContent=Math.round(p.top)+" km/h*";document.getElementById("tPI").textContent=p.pi+" ("+classFor(p.pi)+")"}
 function saveTune(){persist();render();alert("セットアップを保存しました。")}
-function resetTune(){const c=selected();if(!c)return;c.setup={...DEFAULT_SETUP};persist();renderTuning()}\nfunction resetAllTuning(){const c=selected();if(!c)return;if(!confirm(c.manufacturer+" "+c.name+" "+c.grade+" のチューニング設定と社外パーツをすべてリセットしますか？\\n\\n・各種セットアップを初期値に戻す\\n・装着中の社外パーツをすべて取り外す\\n・車両データはガレージに残す"))return;c.setup={...DEFAULT_SETUP};c.aftermarket=[];persist();render();renderTuning();alert("チューニングと社外パーツを純正状態に戻しました。") }
+function resetTune(){const c=selected();if(!c)return;c.setup={...DEFAULT_SETUP};persist();renderTuning()}
+function resetAllTuning(){const c=selected();if(!c)return;if(!confirm(c.manufacturer+" "+c.name+" "+c.grade+" のチューニング設定と社外パーツをすべてリセットしますか？\n\n・各種セットアップを初期値に戻す\n・装着中の社外パーツをすべて取り外す\n・車両データはガレージに残す"))return;c.setup={...DEFAULT_SETUP};c.aftermarket=[];persist();render();renderTuning();alert("チューニングと社外パーツを純正状態に戻しました。") }
 function startRace(){
  const basePlayer=state.cars.find(c=>c.id===document.getElementById("raceCar").value);
  if(!basePlayer){alert("先に車両を登録してください");return}
@@ -191,8 +190,7 @@ function startRace(){
  const playerRun=window.MotorPhysics.simulateDistance(player,distance,{maxTime:600});
  const cpuRun=window.MotorPhysics.simulateDistance(cpuCar,distance,{maxTime:600}); if(!playerRun.complete||!cpuRun.complete){document.getElementById("raceResult").textContent="Simulation could not complete. Check vehicle data.";return}
  const total=Math.max(playerRun.time,cpuRun.time),start=performanceNow();
- document.getElementById("raceButton").disabled=true;document.getElementById("raceStatus").textContent="RACE IN PROGRESS";
- document.getElementById("raceResult").textContent="SERVER-STYLE LOCAL SIMULATION · "+distance+" m";
+ document.getElementById("raceButton").disabled=true;document.getElementById("raceStatus").textContent="RACE IN PROGRESS"; document.getElementById("raceResult").textContent="SERVER-STYLE LOCAL SIMULATION · "+distance+" m";
  document.getElementById("playerCarIcon").style.left="0%";document.getElementById("cpuCarIcon").style.left="0%";
  raceTimer=setInterval(()=>{
   const elapsed=(performanceNow()-start)/1000;
