@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sushu3462-jpg.github.io/motorsport-sandbox/schemas/vehicle.schema.json",
+  "title": "Motorsport Sandbox Vehicle",
+  "type": "object",
+  "required": [
+    "manufacturer",
+    "name",
+    "year",
+    "grade",
+    "engine",
+    "weight",
+    "drivetrain"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable unique identifier. Re-importing the same ID updates that vehicle."
+    },
+    "manufacturer": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "year": { "type": "integer", "minimum": 1886, "maximum": 2099 },
+    "grade": { "type": "string", "minLength": 1 },
+    "model": { "type": "string" },
+    "market": { "type": "string" },
+    "engine": {
+      "type": "object",
+      "required": ["type", "displacement", "power", "torque"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "displacement": { "type": "number", "exclusiveMinimum": 0 },
+        "power": { "type": "number", "exclusiveMinimum": 0 },
+        "torque": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "weight": { "type": "number", "exclusiveMinimum": 100 },
+    "drivetrain": {
+      "type": "string",
+      "enum": ["FF", "FR", "4WD", "MR", "RR"]
+    },
+    "transmission": { "type": "string" },
+    "fuel": { "type": "string" },
+    "notes": { "type": "string" },
+    "source": { "type": "string" },
+    "setup": {
+      "type": "object",
+      "properties": {
+        "ecu": { "type": "number" },
+        "boost": { "type": "number" },
+        "intake": { "type": "number" },
+        "exhaust": { "type": "number" },
+        "tires": { "type": "number" },
+        "suspension": { "type": "number" },
+        "brakes": { "type": "number" },
+        "aero": { "type": "number" },
+        "weight": { "type": "number" },
+        "finalDrive": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
