@@ -48,7 +48,7 @@ function startRace(room) {
       return broadcast(room, "race_error", { message:"One or more vehicles could not complete the server simulation." });
     }
     const ordered = results.slice().sort((a,b) => a.result.time - b.result.time);
-    const winner = ordered[0].name === ordered[1].name ? null : ordered[0].name;
+    const winner = Math.abs(ordered[0].result.time - ordered[1].result.time) < 0.001 ? null : ordered[0].name;
     const payload = { raceId, event:"DRAG_400M", winner, results:results.map(x => ({
       name:x.name, vehicle:x.vehicle.manufacturer + " " + x.vehicle.name + " " + x.vehicle.grade,
       time:x.result.time, trapSpeed:x.result.trapSpeed, zeroTo100:x.result.zeroTo100,
