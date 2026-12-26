@@ -82,6 +82,7 @@ wss.on("connection", ws => {
       if (room.players.length >= 2 || room.status !== "waiting") return send(ws,"error",{message:"Room is full or currently racing."});
       const player = {ws,name:cleanName(msg.name),ready:false,vehicle:null};
       room.players.push(player); ws.room = room;
+      send(ws,"joined_room",{room:publicRoom(room)});
       broadcast(room,"room_update",{room:publicRoom(room)});
       return;
     }
@@ -93,7 +94,9 @@ wss.on("connection", ws => {
       if (room.status !== "waiting") return send(ws,"error",{message:"Cannot change car during a race."});
       try {
         const vehicle = msg.vehicle;
-        if (!vehicle || !vehicle.engine || !vehicle.manufacturer || !vehicle.name || !vehicle.weight) throw new Error("Vehicle data incomplete.");
+        if (!vehicle || !vehicle.engine || !vehicle.manufacturer || !vehicle.name || !vehicle.grade) throw new Error("Vehicle data incomplete.");
+        const power = Number(vehicle.engine.power), torque = Number(vehicle.engine.torque), weight = Number(vehicle.weight), displacement = Number(vehicle.engine.displacement);
+        if (![power,torque,weight,displacement].every(Number.isFinite) || power < 1 || power > 2500 || torque < 1 || torque > 5000 || weight < 300 || weight > 5000 || displacement < 50 || displacement > 20000) throw new Error("Vehicle specifications are outside prototype safety limits.");
         if (JSON.stringify(vehicle).length > 12000) throw new Error("Vehicle data too large.");
         Physics.estimate(vehicle);
         player.vehicle = vehicle;
