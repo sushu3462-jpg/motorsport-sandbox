@@ -1,0 +1,10 @@
+{
+  "name": "motorsport-sandbox-match-server",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Authoritative WebSocket room and drag-race result service for MOTORSPORT SANDBOX",
+  "main": "server/index.js",
+  "scripts": { "start": "node server/index.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}
