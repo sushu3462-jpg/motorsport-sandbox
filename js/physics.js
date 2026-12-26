@@ -121,12 +121,12 @@
 
   function estimate(car) {
     const c = vehicleConstants(car);
-    const run100 = simulateDistance(car, 27.7778, { maxTime: 40 });
+    const run100 = simulateDistance(car, 1000, { maxTime: 40 });
     const run400 = simulateDistance(car, 400, { maxTime: 90 });
     const power = num(car.engine && car.engine.power, 0) *
       (1 + (c.setup.ecu + c.setup.boost + c.setup.intake * 0.5 + c.setup.exhaust * 0.35) / 100);
     const pwrWeight = power / (c.mass / 1000);
-    const pi = Math.max(0, Math.round(pwrWeight * 8.5 + c.mu * 95 + (run100.zeroTo100 ? (14 - run100.zeroTo100) * 9 : 0)));
+    const pi = Math.max(0, Math.round(pwrWeight * 4.2 + c.mu * 65 + (run100.zeroTo100 ? (14 - run100.zeroTo100) * 8 : 0)));
     return { power:+power.toFixed(1), weight:+c.mass.toFixed(1), zeroTo100:run100.zeroTo100,
       quarterMile:run400.time, trapSpeed:run400.trapSpeed, maxG:run400.maxG,
       pi, class: pi<200?"E":pi<350?"D":pi<500?"C":pi<650?"B":pi<800?"A":pi<950?"S":"X" };
