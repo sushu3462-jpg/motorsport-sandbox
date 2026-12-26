@@ -33,8 +33,12 @@
   }
 
   function setupFor(car) {
-    return Object.assign({ ecu:0, boost:0, intake:0, exhaust:0, tires:0,
-      suspension:0, brakes:0, aero:0, weight:0, finalDrive:0 }, car.setup || {});
+    const raw = car.setup && typeof car.setup === "object" ? car.setup : {};
+    return { ecu:clamp(num(raw.ecu,0),-10,20), boost:clamp(num(raw.boost,0),-10,35),
+      intake:clamp(num(raw.intake,0),-10,15), exhaust:clamp(num(raw.exhaust,0),-10,15),
+      tires:clamp(num(raw.tires,0),-10,35), suspension:clamp(num(raw.suspension,0),-20,25),
+      brakes:clamp(num(raw.brakes,0),-10,30), aero:clamp(num(raw.aero,0),-25,35),
+      weight:clamp(num(raw.weight,0),0,25), finalDrive:clamp(num(raw.finalDrive,0),-10,15) };
   }
 
   function torqueAt(rpm, car, setup, gearbox) {
