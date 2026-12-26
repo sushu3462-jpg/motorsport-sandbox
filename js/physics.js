@@ -48,7 +48,7 @@
     const afr = clamp(num(tune.afr, 14.7), 10, 16);
     const boostPsi = clamp(num(tune.boostPsi, 0), 0, 30);
     const cam = clamp(num(tune.cam, 0), 0, 10);
-    const forced = /turbo|supercharg|過給/i.test(String(engine.type || "")) || engine.forcedInduction === true;
+    const installedParts = Array.isArray(car.aftermarket) ? car.aftermarket : [];\n    const forced = /turbo|supercharg|過給/i.test(String(engine.type || "")) || engine.forcedInduction === true || installedParts.some(id => /turbo|supercharger/.test(String(id)));
     const targetAfr = forced && boostPsi > 0 ? 11.8 : 12.8;
     const afrFactor = clamp(1 - Math.abs(afr - targetAfr) * 0.012, 0.88, 1);
     const boostFactor = forced ? 1 + boostPsi * 0.018 : 1;
