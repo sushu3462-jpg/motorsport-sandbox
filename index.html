@@ -217,7 +217,8 @@ function renderOnline(){
  document.getElementById("readyBtn").textContent=onlineReady?"READY ✓":"READY";
  document.getElementById("onlinePlayers").innerHTML=hasRoom?onlineRoom.players.map(p=>'<div class="car"><div class="car-name">'+esc(p.name)+'</div><div class="muted tiny">'+(p.hasVehicle?"Vehicle submitted":"No vehicle")+'</div><span class="pill '+(p.ready?"E":"")+'">'+(p.ready?"READY":"NOT READY")+'</span></div>').join(""):'<div class="muted">No active room.</div>';
 }
-\nfunction copyText(t){navigator.clipboard?.writeText(t)}
+
+function copyText(t){navigator.clipboard?.writeText(t)}
 generateJSON();render();renderOnline();
 </script>
 </body>
