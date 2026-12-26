@@ -59,9 +59,9 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 </section>
 <section class="page" id="online">
 <h1>ONLINE PIT LANE</h1><p class="sub">ルームを作成して、友達とサーバー判定の400mドラッグレース。</p>
-<div class="notice">オンライン対戦サーバーは別途起動が必要です。GitHub PagesだけではWebSocketサーバーは動きません。ローカル接続なら ws://localhost:8080 を使用。</div>
+<div class="notice">オンライン対戦サーバーは初回のみ接続先の設定が必要です。接続先はこのブラウザに保存され、次回から自動接続します。自分のPCで試す場合は ws://localhost:8080 を使用。</div>
 <div class="grid">
-<div class="card span4"><h2>CONNECTION</h2><label>WebSocket server URL</label><input id="wsUrl" value="ws://localhost:8080" placeholder="wss://your-server.example"><label>Driver name</label><input id="onlineName" maxlength="20" value="Driver"><div class="actions"><button class="primary" id="connectBtn" onclick="connectOnline()">CONNECT</button><button onclick="disconnectOnline()">DISCONNECT</button></div><div id="onlineConnection" class="console" style="margin-top:12px">Not connected.</div></div>
+<div class="card span4"><h2>CONNECTION</h2><label>WebSocket server URL</label><input id="wsUrl" value="" placeholder="wss://your-service.onrender.com"><label>Driver name</label><input id="onlineName" maxlength="20" value="Driver"><div class="actions"><button class="primary" id="connectBtn" onclick="connectOnline()">CONNECT</button><button onclick="disconnectOnline()">DISCONNECT</button></div><div id="onlineConnection" class="console" style="margin-top:12px">Not connected.</div></div>
 <div class="card span4"><h2>ROOM</h2><label>Room code</label><input id="roomCode" maxlength="6" placeholder="ABC123"><div class="actions"><button onclick="createOnlineRoom()">CREATE ROOM</button><button onclick="joinOnlineRoom()">JOIN ROOM</button></div><div class="tiny muted" style="margin-top:10px">2人用ルーム。ルームコードを相手に共有。</div><div class="stat" id="roomCodeDisplay">------</div></div>
 <div class="card span4"><h2>YOUR ENTRY</h2><label>Vehicle</label><select id="onlineCar"></select><div class="actions"><button onclick="sendOnlineVehicle()">SEND VEHICLE</button><button class="primary" id="readyBtn" onclick="toggleOnlineReady()" disabled>READY</button></div><div id="onlineEntryStatus" class="console" style="margin-top:12px">Join a room to enter.</div></div>
 <div class="card span12"><div class="row between"><h2>ROOM STATUS</h2><span class="pill" id="roomStatus">NO ROOM</span></div><div id="onlinePlayers" class="car-list"><div class="muted">No active room.</div></div><div id="onlineResult" class="console" style="margin-top:12px">Waiting for online race.</div></div>
@@ -114,7 +114,7 @@ const PARAMS=[
 ["ecu","ECU tune",-3,8,"%"],["boost","Boost / engine tune",-5,15,"%"],["intake","Intake",-2,4,"%"],["exhaust","Exhaust",-2,5,"%"],
 ["tires","Tire grip",0,20,"%"],["suspension","Suspension",-10,15,"%"],["brakes","Brake performance",0,20,"%"],["aero","Aerodynamic load",-10,20,"%"],["weight","Weight reduction",0,15,"%"],["finalDrive","Final drive",-10,15,"%"]
 ];
-let state=loadState(),selectedId=null,raceTimer=null,onlineSocket=null,onlineRoom=null,onlineReady=false,onlineVehicleSent=false;
+let state=loadState(),selectedId=null,raceTimer=null,onlineSocket=null,onlineRoom=null,onlineReady=false,onlineVehicleSent=false,onlineHeartbeatTimer=null;
 function loadState(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.cars))return {...x,stats:x.stats||{rating:1000,wins:0,losses:0}}}catch(e){}return {cars:[],stats:{rating:1000,wins:0,losses:0}}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById("saveState").textContent="SAVED LOCALLY"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -188,15 +188,15 @@ function renderDataTable(){const el=document.getElementById("dataTable");if(!el)
 function onlineSend(obj){if(!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN){onlineLog("Not connected to server.");return false}onlineSocket.send(JSON.stringify(obj));return true}
 function onlineLog(msg){document.getElementById("onlineConnection").textContent=msg}
 function connectOnline(){
- const url=document.getElementById("wsUrl").value.trim();if(!url)return onlineLog("Enter a WebSocket URL.");
- try{if(onlineSocket)onlineSocket.close();onlineSocket=new WebSocket(url);onlineLog("Connecting to "+url+" ...");
- onlineSocket.onopen=()=>{onlineLog("CONNECTED · "+url);document.getElementById("connectBtn").textContent="CONNECTED"};
+ const url=document.getElementById("wsUrl").value.trim();if(!url)return onlineLog("先にサーバーURLを入力してください。");
+ try{localStorage.setItem("msandbox_ws_url",url);if(onlineSocket)onlineSocket.close();onlineSocket=new WebSocket(url);onlineLog("Connecting to "+url+" ...");
+ onlineSocket.onopen=()=>{onlineLog("CONNECTED · "+url);document.getElementById("connectBtn").textContent="CONNECTED";if(onlineHeartbeatTimer)clearInterval(onlineHeartbeatTimer);onlineHeartbeatTimer=setInterval(()=>onlineSend({type:"heartbeat"}),30000)};
  onlineSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}handleOnlineMessage(m)};
  onlineSocket.onerror=()=>onlineLog("Connection error. Check server URL and hosting.");
- onlineSocket.onclose=()=>{onlineLog("DISCONNECTED");document.getElementById("connectBtn").textContent="CONNECT";onlineRoom=null;onlineReady=false;renderOnline()};
+ onlineSocket.onclose=()=>{if(onlineHeartbeatTimer){clearInterval(onlineHeartbeatTimer);onlineHeartbeatTimer=null}onlineLog("DISCONNECTED");document.getElementById("connectBtn").textContent="CONNECT";onlineRoom=null;onlineReady=false;renderOnline()};
  }catch(e){onlineLog("Connection failed: "+e.message)}
 }
-function disconnectOnline(){if(onlineSocket)onlineSocket.close();onlineSocket=null;onlineRoom=null;onlineReady=false;renderOnline();onlineLog("Disconnected.")}
+function disconnectOnline(){if(onlineHeartbeatTimer){clearInterval(onlineHeartbeatTimer);onlineHeartbeatTimer=null}if(onlineSocket)onlineSocket.close();onlineSocket=null;onlineRoom=null;onlineReady=false;renderOnline();onlineLog("Disconnected.")}
 function createOnlineRoom(){if(onlineSend({type:"create_room",name:document.getElementById("onlineName").value}))document.getElementById("onlineResult").textContent="Creating room..."}
 function joinOnlineRoom(){const code=document.getElementById("roomCode").value.trim().toUpperCase();if(!code)return alert("ルームコードを入力してください");onlineSend({type:"join_room",code,name:document.getElementById("onlineName").value})}
 function sendOnlineVehicle(){if(!onlineRoom)return alert("先にルームを作成または参加してください");const car=state.cars.find(c=>c.id===document.getElementById("onlineCar").value);if(!car)return alert("ガレージから車両を登録してください");onlineVehicleSent=onlineSend({type:"set_vehicle",vehicle:car});if(onlineVehicleSent)document.getElementById("onlineEntryStatus").textContent="Vehicle sent: "+car.manufacturer+" "+car.name+" "+car.grade}
@@ -220,6 +220,7 @@ function renderOnline(){
 
 function copyText(t){navigator.clipboard?.writeText(t)}
 generateJSON();render();renderOnline();
+try{const savedOnlineUrl=localStorage.getItem("msandbox_ws_url");if(savedOnlineUrl){document.getElementById("wsUrl").value=savedOnlineUrl;connectOnline()}}catch(e){}
 </script>
 </body>
 </html>
