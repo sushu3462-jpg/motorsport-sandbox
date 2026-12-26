@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 <h1>ENGINE BUILD LAB</h1><p class="sub">エンジン内部を12系統に分けて組み替え。選んだパーツは車両ごとに保存され、出力・トルク・重量・耐久指数に反映されます。</p>
 <div class="grid"><div class="card span4"><h2>BUILD SUMMARY</h2><div id="engineBuildSummary" class="console">車両を選択してください。</div><div class="actions"><button onclick="resetEngineBuild()">全パーツを標準仕様に戻す</button><button class="primary" onclick="showPage('dyno')">DYNOで確認 →</button></div></div>
 <div class="card span8"><h2>BUILD GUIDE</h2><p class="muted">各系統でパーツを1つ選択できます。同じ系統の交換は前のパーツと入れ替わります。標準仕様も選択可能。パーツ価格・性能補正・耐久指数はゲーム内バランス用の架空データです。</p><p class="tiny muted">ターボ換装はゲーム内で過給機構ありとして扱います。実車の適合性・強度・安全性を示すものではありません。</p></div>
-<div class="card span12"><div class="row between"><h2>INTERNAL COMPONENTS</h2><span class="pill">12 SYSTEMS</span></div><div id="engineBuildParts" class="grid"></div></div></div></section>
+<div class="card span12"><div class="row between"><h2>INTERNAL COMPONENTS</h2><span class="pill">12 SYSTEMS</span></div><div id="engineBuildParts" class="grid"></div></div><div id="engineGeometry" class="span12"></div></div></section>
 <section class="page" id="race">
 <h1>RACE CONTROL</h1><p class="sub">まずはCPUとのローカルレースでマシンを試そう。</p>
 <div class="grid"><div class="card span4"><h2>RACE SETTINGS</h2><label>YOUR CAR</label><select id="raceCar"></select><label>OPPONENT</label><select id="opponent"><option value="auto">AUTO MATCH</option><option value="rookie">ROOKIE CPU</option><option value="rival">RIVAL CPU</option><option value="pro">PRO CPU</option></select><label>EVENT</label><select id="event"><option value="drag">DRAG 400M</option><option value="sprint">SPRINT 3 KM</option><option value="circuit">CIRCUIT 3 LAPS</option></select><div class="actions"><button class="primary" id="raceButton" onclick="startRace()">START RACE</button></div><p class="tiny">レース結果はチューニング値と車両性能から算出されるゲーム内シミュレーションです。</p></div>
@@ -156,7 +156,7 @@ notes, source, setup
 <div class="card span12"><h2>GARAGE DATA</h2><div id="dataTable"></div></div></div>
 </section>
 </main>
-<footer>MOTORSPORT SANDBOX · BUILD 0.5.0 · Local physics simulation + WebSocket room prototype. Game estimates are not certified real-world predictions.</footer>
+<footer>MOTORSPORT SANDBOX · BUILD 0.6.0 · Local physics simulation + WebSocket room prototype. Game estimates are not certified real-world predictions.</footer>
 <script src="js/physics.js"></script>
 <script src="js/aftermarket.js"></script>
 <script src="js/engine-build.js"></script>
