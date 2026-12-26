@@ -26,7 +26,7 @@
       ratios: ratios.slice(0,10).map(x => clamp(num(x, 1), 0.1, 10)),
       finalDrive: clamp(num(custom.finalDrive || car.finalDrive, 3.9), 1, 8),
       efficiency: clamp(num(custom.efficiency, 0.88), 0.65, 0.98),
-      redline: clamp(num(custom.redline || car.redline, 6500), 1500, 15000),
+      redline: clamp(num((car.engineTune && car.engineTune.revLimit) || custom.redline || car.redline, 6500), 1500, 15000),
       idle: clamp(num(custom.idle || car.idleRpm, 850), 300, 2500),
       shiftTime: clamp(num(custom.shiftTime, 0.22), 0.08, 0.8)
     };
@@ -43,11 +43,21 @@
 
   function torqueAt(rpm, car, setup, gearbox) {
     const engine = car.engine || {};
-    const maxTorque = num(engine.torque, 180) * (1 + (setup.ecu + setup.boost + setup.intake * 0.5 + setup.exhaust * 0.35) / 100);
-    const peak = num(engine.peakTorqueRpm, 4200);
+    const tune = car.engineTune && typeof car.engineTune === "object" ? car.engineTune : {};
+    const ignition = clamp(num(tune.ignition, 0), -5, 15);
+    const afr = clamp(num(tune.afr, 14.7), 10, 16);
+    const boostPsi = clamp(num(tune.boostPsi, 0), 0, 30);
+    const cam = clamp(num(tune.cam, 0), 0, 10);
+    const forced = /turbo|supercharg|過給/i.test(String(engine.type || "")) || engine.forcedInduction === true;
+    const targetAfr = forced && boostPsi > 0 ? 11.8 : 12.8;
+    const afrFactor = clamp(1 - Math.abs(afr - targetAfr) * 0.012, 0.88, 1);
+    const boostFactor = forced ? 1 + boostPsi * 0.018 : 1;
+    const ignitionFactor = 1 + ignition * 0.003;
+    const maxTorque = num(engine.torque, 180) * (1 + (setup.ecu + setup.boost + setup.intake * 0.5 + setup.exhaust * 0.35) / 100) * afrFactor * boostFactor * ignitionFactor;
+    const peak = num(engine.peakTorqueRpm, 4200) + cam * 180;
     const redline = gearbox.redline;
     const low = clamp(0.78 + (rpm / Math.max(peak, 1)) * 0.22, 0.55, 1);
-    const high = rpm <= peak ? 1 : clamp(1 - ((rpm - peak) / Math.max(1, redline - peak)) * 0.28, 0.62, 1);
+    const high = rpm <= peak ? 1 : clamp(1 - ((rpm - peak) / Math.max(1, redline - peak)) * (0.28 - cam * 0.012), 0.62, 1);
     const curveTorque = maxTorque * Math.min(low, high);
     const maxPowerKw = num(engine.power, 120) * PS_TO_KW * (1 + (setup.ecu + setup.boost + setup.intake * 0.5 + setup.exhaust * 0.35) / 100);
     const powerLimitedTorque = rpm > 500 ? maxPowerKw * 9549.3 / rpm : curveTorque;
