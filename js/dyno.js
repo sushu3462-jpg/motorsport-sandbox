@@ -5,11 +5,20 @@ const $=id=>document.getElementById(id);
 function curveFor(car){
  const e=car.engine||{}, maxT=Math.max(1,Number(e.torque)||180), peakT=Math.max(800,Number(e.peakTorqueRpm)||4200);
  const redline=Math.max(2500,Number((car.transmission&&car.transmission.redline)||car.redline)||6500);
- const setup=car.setup||{}, tune=1+((Number(setup.ecu)||0)+(Number(setup.boost)||0)+(Number(setup.intake)||0)*.5+(Number(setup.exhaust)||0)*.35)/100;
+ const setup=car.setup||{}, tune=car.engineTune||{};
+ const forced=/turbo|supercharg|過給/i.test(String(e.type||""))||e.forcedInduction===true;
+ const targetAfr=forced&&(Number(tune.boostPsi)||0)>0?11.8:12.8;
+ const afrFactor=Math.max(.88,1-Math.abs((Number(tune.afr)||14.7)-targetAfr)*.012);
+ const boostFactor=forced?1+(Number(tune.boostPsi)||0)*.018:1;
+ const ignitionFactor=1+(Number(tune.ignition)||0)*.003;
+ const cam=Number(tune.cam)||0;
+ const baseTune=1+((Number(setup.ecu)||0)+(Number(setup.boost)||0)+(Number(setup.intake)||0)*.5+(Number(setup.exhaust)||0)*.35)/100;
+ const tuneFactor=baseTune*afrFactor*boostFactor*ignitionFactor;
+ peakT+=cam*180;
  const points=[];
  for(let rpm=800;rpm<=redline;rpm+=Math.max(100,Math.round(redline/55))){
-  const shape=rpm<=peakT?.68+.32*rpm/peakT:1-.22*Math.pow((rpm-peakT)/(redline-peakT||1),1.15);
-  const torque=maxT*shape*tune;points.push({rpm,torque,power:torque*rpm/7023.5});
+  const shape=rpm<=peakT?.68+.32*rpm/peakT:1-(.22-cam*.012)*Math.pow((rpm-peakT)/(redline-peakT||1),1.15);
+  const torque=maxT*shape*tuneFactor;points.push({rpm,torque,power:torque*rpm/7023.5});
  }
  return {points,redline,peakTorque:points.reduce((a,b)=>b.torque>a.torque?b:a,points[0]),peakPower:points.reduce((a,b)=>b.power>a.power?b:a,points[0])};
 }
