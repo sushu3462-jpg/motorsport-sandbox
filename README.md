@@ -2,7 +2,7 @@
 
 A browser-based vehicle tuning and racing sandbox. Vehicle definitions are imported as JSON so the game and vehicle data can grow independently.
 
-## Current build: 0.1.0
+## Current build: 0.2.0
 
 Open `index.html` in a modern browser (or enable GitHub Pages) to run the local prototype.
 
@@ -11,14 +11,17 @@ Open `index.html` in a modern browser (or enable GitHub Pages) to run the local 
 - JSON import/export for one vehicle or an array of vehicles
 - Vehicle JSON generator
 - Setup tuning controls (ECU, engine tune, intake, exhaust, tires, suspension, brakes, aero, weight reduction, final drive)
-- Estimated performance index and E–X class assignment
-- Local CPU race presentation and local rating / win-loss tracking
+- 1D longitudinal physics: torque curve, gearing, shift interruption, drivetrain efficiency, traction limit, rolling resistance, and aerodynamic drag
+- Estimated 0–100 km/h, 400 m time, trap speed, and E–X class assignment
+- Local CPU races for 400 m, 3 km sprint, and 3-lap-style 12 km distance events
+- WebSocket room prototype for two-player server-calculated 400 m drag races
+- Automated physics tests via `npm test`
 - Duplicate ID import updates the existing vehicle instead of creating a duplicate
 
 ### Important limitations
 - Race performance and results are simplified gameplay estimates, not validated vehicle physics or real-world test data.
 - Garage and results are stored in the current browser's localStorage. They do not sync between devices.
-- Online multiplayer is **not active** in this build. Real online play requires an authoritative match service, room/lobby transport, server-side result validation, and persistent player accounts/ratings. The matchmaking screen currently documents the intended fairness rules; it does not connect players.
+- Online rooms are now implemented as a separate Node.js WebSocket prototype in `server/`. It must be deployed separately from GitHub Pages. Rooms are in-memory and the server calculates 400 m results, but there are no accounts, persistent ratings, reconnect recovery, or production anti-cheat controls yet. See `server/README.md`.
 
 ## Run locally
 1. Download or clone this repository.
@@ -51,7 +54,7 @@ Open `index.html` in a modern browser (or enable GitHub Pages) to run the local 
 
 Required fields: `manufacturer`, `name`, `year`, `grade`, `engine.type`, `engine.displacement`, `engine.power`, `engine.torque`, `weight`, and `drivetrain`.
 
-Optional fields: `id`, `model`, `market`, `transmission`, `fuel`, `notes`, `source`, and `setup`.
+Optional fields: `id`, `model`, `market`, `transmission`, `fuel`, `notes`, `source`, `setup`, `redline`, `tireRadius`, `rollingResistance`, and `aero`. The physics engine also accepts `engine.peakTorqueRpm` and object-form transmission data with gear ratios, final drive, efficiency, redline, and shift time.
 
 You can import a single object or an array of objects. Use a unique, stable `id` for each distinct real-world specification. Do not create separate vehicle entries for paint colors alone.
 
@@ -69,12 +72,12 @@ You can import a single object or an array of objects. Use a unique, stable `id`
 Class PI thresholds are provisional and will be calibrated as the physics and vehicle database mature.
 
 ## Roadmap
-1. Modular vehicle schema, data validation, and data packs
-2. More detailed drivetrain, engine, gearbox, tire, suspension, and aero simulation
-3. Consistent race timing and telemetry
-4. Skill-based matchmaking with streak protection and class-aware queues
-5. Online lobbies, room codes, reconnect handling, and authoritative race results
-6. Persistent accounts, rating history, leaderboards, and anti-cheat validation
+1. Modular vehicle schema, data validation, and data packs — initial version in place
+2. Longitudinal vehicle physics and race telemetry — initial version in place; requires calibration
+3. Online WebSocket rooms and server-calculated drag results — prototype in place
+4. Shared server-owned vehicle catalogue and ranked tune validation
+5. Reconnect handling, player accounts, persistent ratings, and leaderboards
+6. More complete tire, suspension, braking, cornering, and circuit simulation
 
 ## Project principles
 - Keep vehicle data separate from game code.
