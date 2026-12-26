@@ -73,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 <div class="card span12"><div class="row between"><h2>INTERNAL COMPONENTS</h2><span class="pill">12 SYSTEMS</span></div><div id="engineBuildParts" class="grid"></div></div><div id="engineGeometry" class="span12"></div></div></section>
 <section class="page" id="race">
 <h1>RACE CONTROL</h1><p class="sub">まずはCPUとのローカルレースでマシンを試そう。</p>
-<div class="grid"><div class="card span4"><h2>RACE SETTINGS</h2><label>YOUR CAR</label><select id="raceCar"></select><label>OPPONENT</label><select id="opponent"><option value="auto">AUTO MATCH</option><option value="rookie">ROOKIE CPU</option><option value="rival">RIVAL CPU</option><option value="pro">PRO CPU</option></select><label>EVENT</label><select id="event"><option value="drag">DRAG 400M</option><option value="sprint">SPRINT 3 KM</option><option value="circuit">CIRCUIT 3 LAPS</option></select><div class="actions"><button class="primary" id="raceButton" onclick="startRace()">START RACE</button></div><p class="tiny">レース結果はチューニング値と車両性能から算出されるゲーム内シミュレーションです。</p></div>
+<div class="grid"><div class="card span4"><h2>RACE SETTINGS</h2><label>YOUR CAR</label><select id="raceCar"></select><label>OPPONENT / CPU STRENGTH</label><select id="opponent"><option value="auto">AUTO MATCH · BUILD BALANCED</option><option value="rookie">ROOKIE CPU · 12% EASIER</option><option value="rival">RIVAL CPU · EVEN MATCH</option><option value="pro">PRO CPU · 6% HARDER</option></select><p class="tiny muted">CPUは現在の車両性能を測定し、エンジンビルド・排気量・社外パーツ・セットアップを反映したうえで出力を自動調整します。</p><label>EVENT</label><select id="event"><option value="drag">DRAG 400M</option><option value="sprint">SPRINT 3 KM</option><option value="circuit">CIRCUIT 3 LAPS</option></select><div class="actions"><button class="primary" id="raceButton" onclick="startRace()">START RACE</button></div><p class="tiny">レース結果はチューニング値と車両性能から算出されるゲーム内シミュレーションです。</p></div>
 <div class="card span8"><h2>LIVE TIMING</h2><div class="race-stage"><div class="tiny muted">PLAYER</div><div class="lane"><span class="runner" id="playerCarIcon">🏎️</span><div class="finish"></div></div><div class="tiny muted">CPU RIVAL</div><div class="lane"><span class="runner" id="cpuCarIcon">🚙</span><div class="finish"></div></div><div class="row between"><span id="raceStatus">READY</span><span id="raceClock">00:00.000</span></div></div><div id="raceResult" class="console" style="margin-top:12px">レースを開始すると、ここに結果が表示されます。</div></div></div>
 </section>
 <section class="page" id="online">
@@ -196,21 +196,45 @@ function updateTuneStats(){const c=selected();if(!c)return;const p=carPerformanc
 function saveTune(){persist();render();alert("セットアップを保存しました。")}
 function resetTune(){const c=selected();if(!c)return;c.setup={...DEFAULT_SETUP};persist();renderTuning()}
 function resetAllTuning(){const c=selected();if(!c)return;if(!confirm(c.manufacturer+" "+c.name+" "+c.grade+" のチューニング設定と社外パーツをすべてリセットしますか？\n\n・各種セットアップを初期値に戻す\n・装着中の社外パーツをすべて取り外す\n・車両データはガレージに残す"))return;c.setup={...DEFAULT_SETUP};c.aftermarket=[];persist();render();renderTuning();alert("チューニングと社外パーツを純正状態に戻しました。") }
+function calibrateCpuOpponent(player,playerRun,mode,distance){
+ const targetRatio=mode==="rookie"?1.12:mode==="pro"?0.94:mode==="rival"?1.00:0.99+Math.random()*0.02;
+ const targetTime=playerRun.time*targetRatio;
+ const cpu=JSON.parse(JSON.stringify(player));
+ cpu.id="cpu_"+player.id;cpu.manufacturer="CPU";cpu.name="Build-matched Rival";
+ const basePower=Math.max(1,Number(cpu.engine.power)||1),baseTorque=Math.max(1,Number(cpu.engine.torque)||1);
+ let low=0.35,high=2.40,best=null,bestScale=1,bestDiff=Infinity;
+ for(let i=0;i<24;i++){
+  const scale=(low+high)/2;
+  cpu.engine.power=basePower*scale;cpu.engine.torque=baseTorque*scale;
+  const run=window.MotorPhysics.simulateDistance(cpu,distance,{maxTime:600});
+  if(run.complete){
+   const diff=Math.abs(run.time-targetTime);
+   if(diff<bestDiff){best=run;bestScale=scale;bestDiff=diff}
+   if(run.time>targetTime)low=scale;else high=scale;
+  }else low=scale;
+ }
+ if(!best){
+  cpu.engine.power=basePower;cpu.engine.torque=baseTorque;
+  best=window.MotorPhysics.simulateDistance(cpu,distance,{maxTime:600});
+  bestScale=1;
+ }
+ cpu.engine.power=basePower*bestScale;cpu.engine.torque=baseTorque*bestScale;
+ return {car:cpu,run:best,scale:bestScale,targetRatio};
+}
 function startRace(){
  const basePlayer=state.cars.find(c=>c.id===document.getElementById("raceCar").value);
  if(!basePlayer){alert("先に車両を登録してください");return}
  const player=effectiveVehicle(basePlayer);
  if(raceTimer)clearInterval(raceTimer);
- const mode=document.getElementById("opponent").value, event=document.getElementById("event").value;
- const factor=mode==="rookie"?.78:mode==="pro"?1.16:mode==="rival"?1.0:.90+Math.random()*.20;
+ const mode=document.getElementById("opponent").value,event=document.getElementById("event").value;
  const distance=event==="drag"?400:event==="sprint"?3000:12000;
- const cpuCar=JSON.parse(JSON.stringify(player));
- cpuCar.id="cpu_"+player.id;cpuCar.manufacturer="CPU";cpuCar.name="Rival";
- cpuCar.engine.power*=factor;cpuCar.engine.torque*=factor;cpuCar.weight*=factor>1?1.015:.985;
  const playerRun=window.MotorPhysics.simulateDistance(player,distance,{maxTime:600});
- const cpuRun=window.MotorPhysics.simulateDistance(cpuCar,distance,{maxTime:600}); if(!playerRun.complete||!cpuRun.complete){document.getElementById("raceResult").textContent="Simulation could not complete. Check vehicle data.";return}
+ if(!playerRun.complete){document.getElementById("raceResult").textContent="Player simulation could not complete. Check vehicle data.";return}
+ const cpu=calibrateCpuOpponent(player,playerRun,mode,distance);
+ const cpuCar=cpu.car,cpuRun=cpu.run;
+ if(!cpuRun||!cpuRun.complete){document.getElementById("raceResult").textContent="CPU simulation could not complete. Try another vehicle or event.";return}
  const total=Math.max(playerRun.time,cpuRun.time),start=performanceNow();
- document.getElementById("raceButton").disabled=true;document.getElementById("raceStatus").textContent="RACE IN PROGRESS"; document.getElementById("raceResult").textContent="SERVER-STYLE LOCAL SIMULATION · "+distance+" m";
+ document.getElementById("raceButton").disabled=true;document.getElementById("raceStatus").textContent="RACE IN PROGRESS";document.getElementById("raceResult").textContent="BUILD-AWARE CPU CALIBRATION · "+distance+" m";
  document.getElementById("playerCarIcon").style.left="0%";document.getElementById("cpuCarIcon").style.left="0%";
  raceTimer=setInterval(()=>{
   const elapsed=(performanceNow()-start)/1000;
@@ -226,8 +250,11 @@ function startRace(){
    persist();render();document.getElementById("raceStatus").textContent=win?"PLAYER WIN":"CPU WIN";
    document.getElementById("raceResult").textContent=(win?"🏆 YOU WIN":"🏁 CPU WINS")+"\n"+
     player.manufacturer+" "+player.name+" · "+distance+" m: "+playerRun.time.toFixed(3)+" s / "+playerRun.trapSpeed+" km/h\n"+
-    "CPU: "+cpuRun.time.toFixed(3)+" s / "+cpuRun.trapSpeed+" km/h\n0–100: "+(playerRun.zeroTo100||"N/A")+" s · Max G: "+playerRun.maxG+"\nRating: "+state.stats.rating+
-    "\n\n※エンジン・ギア比・駆動力・抵抗を使ったゲーム内1D計算。実車の公認計測値ではありません。";
+    "CPU: "+cpuRun.time.toFixed(3)+" s / "+cpuRun.trapSpeed+" km/h\n"+
+    "CPU output calibration: ×"+cpu.scale.toFixed(3)+" · target difficulty: "+(cpu.targetRatio*100).toFixed(1)+"% of your time\n"+
+    "Player build: "+(player.engineBuildStats?("×"+Number(player.engineBuildStats.powerFactor||1).toFixed(3)+" internal-part power · "+Math.round(player.engine.displacement)+" cc"):"standard / no build data")+"\n"+
+    "0–100: "+(playerRun.zeroTo100||"N/A")+" s · Max G: "+playerRun.maxG+"\nRating: "+state.stats.rating+
+    "\n\n※CPUは現在の車両を基準に出力を調整。実車の性能・公認計測値ではありません。";
   }
  },30);
 }
