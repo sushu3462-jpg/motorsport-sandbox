@@ -85,3 +85,7 @@ Class PI thresholds are provisional and will be calibrated as the physics and ve
 - Never inflate the vehicle count with color-only duplicates.
 - Keep class competition fair; raw horsepower alone must not determine class.
 - Clearly distinguish measured/specification data from game estimates.
+
+## AFTERMARKET LAB (build 0.4.0)
+
+The TUNING page includes a first aftermarket-parts catalog with 36 selectable items across ECU, forced induction, intake, exhaust, engine internals, drivetrain, suspension, brakes, tires/wheels, cooling, aero and weight reduction. Parts are stored per vehicle in local garage data. The provisional performance model applies installed part modifiers to engine output, vehicle mass and grip/aero setup; local race estimates and the vehicle payload sent to online rooms use the modified specification. This is a gameplay model, not a verified real-world fitment database or dyno prediction. The current catalog uses fictional in-game brands and prices; exact real manufacturer part numbers and vehicle-specific fitment are future work.
