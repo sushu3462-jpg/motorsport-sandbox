@@ -23,11 +23,11 @@
       else ratios = [3.40, 1.95, 1.30, 0.97, 0.78];
     }
     return {
-      ratios: ratios.map(x => Math.max(0.1, num(x, 1))),
-      finalDrive: num(custom.finalDrive || car.finalDrive, 3.9),
+      ratios: ratios.slice(0,10).map(x => clamp(num(x, 1), 0.1, 10)),
+      finalDrive: clamp(num(custom.finalDrive || car.finalDrive, 3.9), 1, 8),
       efficiency: clamp(num(custom.efficiency, 0.88), 0.65, 0.98),
-      redline: num(custom.redline || car.redline, 6500),
-      idle: num(custom.idle || car.idleRpm, 850),
+      redline: clamp(num(custom.redline || car.redline, 6500), 1500, 15000),
+      idle: clamp(num(custom.idle || car.idleRpm, 850), 300, 2500),
       shiftTime: clamp(num(custom.shiftTime, 0.22), 0.08, 0.8)
     };
   }
@@ -56,14 +56,14 @@
 
   function vehicleConstants(car) {
     const setup = setupFor(car), gear = transmissionData(car);
-    const mass = Math.max(350, num(car.weight, 1300) * (1 - clamp(setup.weight, 0, 25) / 100));
+    const mass = clamp(num(car.weight, 1300), 350, 5000) * (1 - clamp(setup.weight, 0, 25) / 100);
     const isAWD = String(car.drivetrain).toUpperCase().includes("4") || String(car.drivetrain).toUpperCase() === "AWD";
     const isRR = String(car.drivetrain).toUpperCase() === "RR";
     const mu = clamp(1.02 + setup.tires / 100, 0.65, 1.65);
     const tractionFactor = isAWD ? 1.0 : (isRR ? 0.91 : 0.78);
     const cdA = clamp(num(car.aero && car.aero.cdA, 0.72) * (1 - setup.aero / 180), 0.35, 1.25);
-    const radius = num(car.tireRadius, 0.315);
-    const rolling = num(car.rollingResistance, 0.014);
+    const radius = clamp(num(car.tireRadius, 0.315), 0.15, 0.6);
+    const rolling = clamp(num(car.rollingResistance, 0.014), 0.005, 0.04);
     const frontalDrag = 0.5 * AIR * cdA;
     return { setup, gear, mass, mu, tractionFactor, cdA, radius, rolling, frontalDrag, isAWD };
   }
