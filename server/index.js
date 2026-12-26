@@ -28,7 +28,7 @@ function leave(ws) {
   ws.room = null;
   if (room.players.length === 0) rooms.delete(room.code);
   else {
-    if (room.status === "racing") { room.status = "waiting"; room.players.forEach(p => p.ready = false); }
+    if (room.status !== "waiting") { room.status = "waiting"; room.players.forEach(p => p.ready = false); }
     broadcast(room, "room_update", { room: publicRoom(room), notice: "Opponent disconnected." });
   }
 }
