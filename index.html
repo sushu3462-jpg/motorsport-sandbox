@@ -26,11 +26,12 @@ label{display:block;color:var(--muted);font-size:12px;margin:11px 0 5px}input,se
 .notice{padding:11px 13px;border:1px solid #69572c;background:#2b2518;color:#f4d58b;border-radius:9px;margin-bottom:14px}.good{color:var(--green)}.bad{color:#ff907f}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}
 footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:var(--muted);font-size:11px}
+.step-card{position:relative;padding-top:19px}.step-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}.step-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:#160d0a;font-weight:950;font-size:17px}.step-title{font-size:18px;font-weight:850}.step-help{color:var(--muted);font-size:13px;margin:0 0 12px}.online-code{font-size:clamp(28px,5vw,42px);font-weight:950;letter-spacing:.16em;color:var(--cyan);margin:8px 0}.online-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.online-status .console{flex:1;min-width:220px}.online-actions{display:flex;gap:8px;flex-wrap:wrap}.online-secondary{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.online-secondary summary{cursor:pointer;color:var(--muted);font-size:12px}
 @media(max-width:850px){.span8,.span7,.span6,.span5,.span4,.span3{grid-column:span 12}.field-grid{grid-template-columns:1fr}header{position:static}.metrics{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.2.0 · PHYSICS + ONLINE PROTOTYPE</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
+<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.3.0 · ONLINE QUICK START</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
 <nav id="tabs">
 <button class="active" data-page="garage">GARAGE</button><button data-page="tuning">TUNING</button><button data-page="race">RACE</button><button data-page="online">ONLINE</button><button data-page="match">MATCHMAKING</button><button data-page="generator">JSON GENERATOR</button><button data-page="data">DATA / IMPORT</button>
 </nav>
@@ -58,13 +59,47 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 <div class="card span8"><h2>LIVE TIMING</h2><div class="race-stage"><div class="tiny muted">PLAYER</div><div class="lane"><span class="runner" id="playerCarIcon">🏎️</span><div class="finish"></div></div><div class="tiny muted">CPU RIVAL</div><div class="lane"><span class="runner" id="cpuCarIcon">🚙</span><div class="finish"></div></div><div class="row between"><span id="raceStatus">READY</span><span id="raceClock">00:00.000</span></div></div><div id="raceResult" class="console" style="margin-top:12px">レースを開始すると、ここに結果が表示されます。</div></div></div>
 </section>
 <section class="page" id="online">
-<h1>ONLINE PIT LANE</h1><p class="sub">ルームを作成して、友達とサーバー判定の400mドラッグレース。</p>
-<div class="notice">オンライン対戦サーバーは初回のみ接続先の設定が必要です。接続先はこのブラウザに保存され、次回から自動接続します。自分のPCで試す場合は ws://localhost:8080 を使用。</div>
+<h1>ONLINE RACE</h1><p class="sub">友達とルームコードを共有して、2人で400mドラッグレース！</p>
+<div class="notice"><b>はじめての人向け：</b> ①サーバー接続 → ②ルームを作る／参加する → ③車を選んでREADY。この3ステップで対戦できます。</div>
 <div class="grid">
-<div class="card span4"><h2>CONNECTION</h2><label>WebSocket server URL</label><input id="wsUrl" value="" placeholder="wss://your-service.onrender.com"><label>Driver name</label><input id="onlineName" maxlength="20" value="Driver"><div class="actions"><button class="primary" id="connectBtn" onclick="connectOnline()">CONNECT</button><button onclick="disconnectOnline()">DISCONNECT</button></div><div id="onlineConnection" class="console" style="margin-top:12px">Not connected.</div></div>
-<div class="card span4"><h2>ROOM</h2><label>Room code</label><input id="roomCode" maxlength="6" placeholder="ABC123"><div class="actions"><button onclick="createOnlineRoom()">CREATE ROOM</button><button onclick="joinOnlineRoom()">JOIN ROOM</button></div><div class="tiny muted" style="margin-top:10px">2人用ルーム。ルームコードを相手に共有。</div><div class="stat" id="roomCodeDisplay">------</div></div>
-<div class="card span4"><h2>YOUR ENTRY</h2><label>Vehicle</label><select id="onlineCar"></select><div class="actions"><button onclick="sendOnlineVehicle()">SEND VEHICLE</button><button class="primary" id="readyBtn" onclick="toggleOnlineReady()" disabled>READY</button></div><div id="onlineEntryStatus" class="console" style="margin-top:12px">Join a room to enter.</div></div>
-<div class="card span12"><div class="row between"><h2>ROOM STATUS</h2><span class="pill" id="roomStatus">NO ROOM</span></div><div id="onlinePlayers" class="car-list"><div class="muted">No active room.</div></div><div id="onlineResult" class="console" style="margin-top:12px">Waiting for online race.</div></div>
+<div class="card span12 step-card">
+ <div class="step-head"><span class="step-number">1</span><div class="step-title">サーバーに接続</div></div>
+ <p class="step-help">通常は自動で接続します。下の表示がCONNECTEDなら次へ進んでください。</p>
+ <div class="field-grid">
+  <div><label>プレイヤー名</label><input id="onlineName" maxlength="20" value="Driver" placeholder="名前を入力"></div>
+  <div><label>接続状態</label><div class="online-status"><div id="onlineConnection" class="console">サーバーへ接続しています...</div><button class="primary" id="connectBtn" onclick="connectOnline()">再接続</button></div></div>
+ </div>
+ <details class="online-secondary"><summary>接続設定（通常は変更不要）</summary><label>WebSocketサーバーURL</label><input id="wsUrl" value="wss://motorsport-sandbox-match.onrender.com" placeholder="wss://your-service.onrender.com"><div class="actions"><button onclick="connectOnline()">このURLで接続</button><button onclick="disconnectOnline()">切断</button></div><p class="tiny">自分のPCでサーバーを動かす場合のみ ws://localhost:8080 に変更してください。</p></details>
+</div>
+<div class="card span6 step-card">
+ <div class="step-head"><span class="step-number">2</span><div class="step-title">ルームを作る</div></div>
+ <p class="step-help">あなたが招待する側なら、こちらを押してルームを作成。表示された6文字のコードを友達に送ります。</p>
+ <button class="primary" onclick="createOnlineRoom()">ルームを作って招待する</button>
+ <div class="tiny muted" style="margin-top:12px">あなたがルームのホストになります。</div>
+</div>
+<div class="card span6 step-card">
+ <div class="step-head"><span class="step-number">2</span><div class="step-title">友達のルームに参加</div></div>
+ <p class="step-help">友達から届いた6文字のルームコードを入力して参加します。</p>
+ <label>ルームコード</label><input id="roomCode" maxlength="6" placeholder="例：ABC123" style="text-transform:uppercase">
+ <div class="actions"><button onclick="joinOnlineRoom()">コードで参加する</button></div>
+</div>
+<div class="card span12">
+ <div class="row between"><div><div class="tiny muted">YOUR ROOM CODE</div><div class="online-code" id="roomCodeDisplay">------</div></div><button onclick="copyRoomCode()">コードをコピー</button></div>
+ <div class="tiny muted">ルームコードは対戦相手にだけ共有してください。</div>
+</div>
+<div class="card span12 step-card">
+ <div class="step-head"><span class="step-number">3</span><div class="step-title">車を選んでレース準備</div></div>
+ <p class="step-help">ガレージの車を選んで登録し、相手も準備できたらREADYを押します。</p>
+ <div id="onlineGarageHint" class="notice" style="margin-bottom:12px">ガレージに車がない場合は、先に車両を登録してください。</div>
+ <label>対戦に使う車</label><select id="onlineCar"></select>
+ <div class="actions"><button onclick="sendOnlineVehicle()">選んだ車を登録する</button><button class="primary" id="readyBtn" onclick="toggleOnlineReady()" disabled>準備OK（READY）</button><button onclick="showPage('garage')">ガレージを開く</button></div>
+ <div id="onlineEntryStatus" class="console" style="margin-top:12px">ルームに参加すると車を登録できます。</div>
+</div>
+<div class="card span12">
+ <div class="row between"><h2>参加メンバー</h2><span class="pill" id="roomStatus">ルーム未参加</span></div>
+ <div id="onlinePlayers" class="car-list"><div class="muted">まだルームに参加していません。</div></div>
+ <div id="onlineResult" class="console" style="margin-top:12px">対戦結果はここに表示されます。</div>
+</div>
 </div>
 </section>
 <section class="page" id="match">
@@ -127,7 +162,7 @@ function inferOriginCountry(make){const m=String(make||"").trim().toLowerCase();
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="tuning")renderTuning();if(id==="race"||id==="garage"||id==="data")render()}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function selectCar(id){if(state.cars.some(c=>c.id===id))selectedId=id;render();renderTuning()}
-function render(){const car=selected();document.getElementById("carCount").textContent=state.cars.length;document.getElementById("selectedClass").textContent=car?classFor(performance(car).pi):"—";document.getElementById("selectedPower").textContent=car?Math.round(performance(car).power)+" PS":"—";document.getElementById("selectedRating").textContent=car?performance(car).pi:"—";
+function render(){const car=selected();document.getElementById("carCount").textContent=state.cars.length;const onlineHint=document.getElementById("onlineGarageHint");if(onlineHint)onlineHint.innerHTML=state.cars.length?("ガレージに "+state.cars.length+" 台あります。対戦に使う車を選んでください。"):"まだ車が登録されていません。<b>「ガレージを開く」</b>から車を登録してください。";document.getElementById("selectedClass").textContent=car?classFor(performance(car).pi):"—";document.getElementById("selectedPower").textContent=car?Math.round(performance(car).power)+" PS":"—";document.getElementById("selectedRating").textContent=car?performance(car).pi:"—";
 document.getElementById("carList").innerHTML=renderGarageGroups(car);
 document.getElementById("selectedDescription").textContent=car?car.year+" "+car.grade+" · "+car.engine.type+" · "+car.drivetrain:"ガレージから車両を選択してください。";
 document.getElementById("selectedDetails").innerHTML=car?'<div class="metrics"><div class="metric"><b>'+esc(car.engine.displacement)+' cc</b><small>DISPLACEMENT</small></div><div class="metric"><b>'+esc(car.engine.torque)+' Nm</b><small>TORQUE</small></div><div class="metric"><b>'+esc(car.transmission||"—")+'</b><small>TRANSMISSION</small></div></div><div class="actions"><button onclick="removeCar(\''+esc(car.id)+'\')">REMOVE VEHICLE</button></div>':'No vehicle selected.';
@@ -219,8 +254,9 @@ function renderOnline(){
 }
 
 function copyText(t){navigator.clipboard?.writeText(t)}
+function copyRoomCode(){if(!onlineRoom?.code)return onlineLog("先にルームを作成または参加してください。");copyText(onlineRoom.code);document.getElementById("onlineResult").textContent="ルームコード "+onlineRoom.code+" をコピーしました。"}
 generateJSON();render();renderOnline();
-try{const savedOnlineUrl=localStorage.getItem("msandbox_ws_url");if(savedOnlineUrl){document.getElementById("wsUrl").value=savedOnlineUrl;connectOnline()}}catch(e){}
+try{const savedOnlineUrl=localStorage.getItem("msandbox_ws_url");if(savedOnlineUrl)document.getElementById("wsUrl").value=savedOnlineUrl;setTimeout(connectOnline,250)}catch(e){setTimeout(connectOnline,250)}
 </script>
 </body>
 </html>
