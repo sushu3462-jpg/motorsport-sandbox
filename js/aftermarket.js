@@ -51,4 +51,5 @@ function apply(car){
  return c;
 }
 root.AftermarketLab={getParts,apply};
+if(typeof module!=="undefined"&&module.exports)module.exports=root.AftermarketLab;
 })(typeof globalThis!=="undefined"?globalThis:this);
