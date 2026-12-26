@@ -30,7 +30,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 </style>
 </head>
 <body>
-<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.1.0 · LOCAL PROTOTYPE</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
+<header><div><div class="brand">MOTORSPORT <span>SANDBOX</span></div><div class="status">BUILD 0.2.0 · PHYSICS + ONLINE PROTOTYPE</div></div><div class="row"><span class="pill">SANDBOX MODE</span><span class="tiny" id="saveState">LOCAL DATA</span></div></header>
 <nav id="tabs">
 <button class="active" data-page="garage">GARAGE</button><button data-page="tuning">TUNING</button><button data-page="race">RACE</button><button data-page="online">ONLINE</button><button data-page="match">MATCHMAKING</button><button data-page="generator">JSON GENERATOR</button><button data-page="data">DATA / IMPORT</button>
 </nav>
@@ -50,7 +50,7 @@ footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,48px);color:
 <h1>ENGINEERING BAY</h1><p class="sub">パワーだけじゃ勝てない。駆動・足回り・空力・ギア比を調整しよう。</p>
 <div class="grid"><div class="card span4"><h2>ACTIVE VEHICLE</h2><select id="tuneCar" onchange="selectCar(this.value)"></select><div id="tuneSummary" class="console" style="margin-top:12px">車両を選択してください。</div><div class="actions"><button onclick="resetTune()">RESET SETUP</button><button class="primary" onclick="saveTune()">SAVE SETUP</button></div></div>
 <div class="card span8"><h2>SETUP PARAMETERS</h2><div id="sliders" class="field-grid"></div></div>
-<div class="card span12"><h2>LIVE ESTIMATE</h2><div class="grid"><div class="span3"><div class="tiny muted">POWER</div><div class="stat" id="tPower">—</div></div><div class="span3"><div class="tiny muted">0–100 KM/H</div><div class="stat" id="tAccel">—</div></div><div class="span3"><div class="tiny muted">TOP SPEED</div><div class="stat" id="tTop">—</div></div><div class="span3"><div class="tiny muted">PERFORMANCE INDEX</div><div class="stat" id="tPI">—</div></div></div><p class="tiny">※数値はゲーム内の簡易推定値。実車の計測値・メーカー公称値ではありません。</p></div></div>
+<div class="card span12"><h2>LIVE ESTIMATE</h2><div class="grid"><div class="span3"><div class="tiny muted">POWER</div><div class="stat" id="tPower">—</div></div><div class="span3"><div class="tiny muted">0–100 KM/H</div><div class="stat" id="tAccel">—</div></div><div class="span3"><div class="tiny muted">400M TRAP SPEED</div><div class="stat" id="tTop">—</div></div><div class="span3"><div class="tiny muted">PERFORMANCE INDEX</div><div class="stat" id="tPI">—</div></div></div><p class="tiny">※数値はゲーム内の簡易推定値。実車の計測値・メーカー公称値ではありません。</p></div></div>
 </section>
 <section class="page" id="race">
 <h1>RACE CONTROL</h1><p class="sub">まずはCPUとのローカルレースでマシンを試そう。</p>
@@ -149,8 +149,8 @@ function startRace(){
  const cpuCar=JSON.parse(JSON.stringify(player));
  cpuCar.id="cpu_"+player.id;cpuCar.manufacturer="CPU";cpuCar.name="Rival";
  cpuCar.engine.power*=factor;cpuCar.engine.torque*=factor;cpuCar.weight*=factor>1?1.015:.985;
- const playerRun=window.MotorPhysics.simulateDistance(player,distance,{maxTime:300});
- const cpuRun=window.MotorPhysics.simulateDistance(cpuCar,distance,{maxTime:300});
+ const playerRun=window.MotorPhysics.simulateDistance(player,distance,{maxTime:600});
+ const cpuRun=window.MotorPhysics.simulateDistance(cpuCar,distance,{maxTime:600});
  if(!playerRun.complete||!cpuRun.complete){document.getElementById("raceResult").textContent="Simulation could not complete. Check vehicle data.";return}
  const total=Math.max(playerRun.time,cpuRun.time),start=performanceNow();
  document.getElementById("raceButton").disabled=true;document.getElementById("raceStatus").textContent="RACE IN PROGRESS";
