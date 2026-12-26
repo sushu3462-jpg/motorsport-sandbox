@@ -48,16 +48,38 @@ const CATALOG=[
 const defaults=Object.fromEntries(CATALOG.map(g=>[g.slot,g.items[0].id]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function buildOf(car){return {...defaults,...(car.engineBuild||{})}}
+function geometryOf(car){
+ const e=car.engine||{},b=buildOf(car),disp=Math.max(100,Number(e.displacement)||1600);
+ const type=String(e.type||"").toUpperCase();
+ let cylinders=Number(e.cylinders)||Number(b.geometry&&b.geometry.cylinders)||0;
+ if(!cylinders)cylinders=/V12|W12/.test(type)?12:/V10/.test(type)?10:/V8/.test(type)?8:/V6|VQ|直6|I6|INLINE.?6/.test(type)?6:/V5/.test(type)?5:/V4/.test(type)?4:disp<=1000?3:4;
+ cylinders=clamp(Math.round(cylinders),1,16);
+ const baseBore=Number(b.geometryBase&&b.geometryBase.boreMm)||Number(e.bore)||86;
+ const baseStroke=Number(b.geometryBase&&b.geometryBase.strokeMm)||Number(e.stroke)||disp*1000/(Math.PI/4*baseBore*baseBore*cylinders);
+ const current=b.geometry||{};
+ return {cylinders,baseBore,baseStroke,boreMm:clamp(Number(current.boreMm)||baseBore,baseBore*.90,baseBore*1.10),strokeMm:clamp(Number(current.strokeMm)||baseStroke,baseStroke*.90,baseStroke*1.10)};
+}
+function displacementOf(g){return Math.PI/4*g.boreMm*g.boreMm*g.strokeMm*g.cylinders/1000}
 function selectedItems(car){const b=buildOf(car);return CATALOG.map(g=>g.items.find(p=>p.id===b[g.slot])||g.items[0])}
 function apply(car){
  const c=JSON.parse(JSON.stringify(car));const items=selectedItems(c);
  let power=1,torque=1,weight=0,durability=0;
  for(const p of items){power*=p.power;torque*=p.torque;weight+=p.weight;durability+=p.durability}
- c.engine=c.engine||{};c.engine.power=Math.max(1,Number(c.engine.power||1)*power);
- c.engine.torque=Math.max(1,Number(c.engine.torque||1)*torque);
+ c.engine=c.engine||{};c.engineBuild=buildOf(c);
+ const g=geometryOf(c),stockDisplacement=Math.max(100,Number(c.engine.displacement)||1600);
+ const baseDisplacement=Math.max(100,Number(c.engineBuild.baseDisplacement)||stockDisplacement);
+ const capacity=displacementOf(g),capacityRatio=capacity/baseDisplacement;
+ c.engineBuild.geometryBase=c.engineBuild.geometryBase||{boreMm:g.baseBore,strokeMm:g.baseStroke,cylinders:g.cylinders};
+ c.engineBuild.geometry={boreMm:+g.boreMm.toFixed(2),strokeMm:+g.strokeMm.toFixed(2),cylinders:g.cylinders};
+ c.engineBuild.baseDisplacement=baseDisplacement;
+ c.engine.displacement=+capacity.toFixed(1);
+ const basePower=Math.max(1,Number(c.engineBuild.basePower)||Number(c.engine.power)||1);
+ const baseTorque=Math.max(1,Number(c.engineBuild.baseTorque)||Number(c.engine.torque)||1);
+ c.engineBuild.basePower=basePower;c.engineBuild.baseTorque=baseTorque;
+ c.engine.power=Math.max(1,basePower*Math.pow(capacityRatio,.78)*power);
+ c.engine.torque=Math.max(1,baseTorque*capacityRatio*torque);
  c.weight=Math.max(200,Number(c.weight||1300)+weight);
- c.engineBuild=buildOf(c);
- c.engineBuildStats={durability:Math.round(durability/items.length),powerFactor:power,torqueFactor:torque,weight};
+ c.engineBuildStats={durability:Math.round(durability/items.length),powerFactor:power,torqueFactor:torque,weight,capacityRatio,displacement:capacity};
  if(c.engineBuild.turbo!=="turbo_oem"){c.engine.forcedInduction=true;c.engine.type=String(c.engine.type||"")+" + Turbo";}
  return c;
 }
@@ -68,10 +90,16 @@ function render(){
  car.engineBuild=buildOf(car);
  host.innerHTML=CATALOG.map(g=>{const active=g.items.find(p=>p.id===car.engineBuild[g.slot])||g.items[0];return '<div class="card span4"><div class="row between"><h3>'+g.category+'</h3><span class="pill">'+(active.price===0?"STANDARD":"UPGRADED")+'</span></div><div class="tiny muted">現在：'+active.name+'</div><label for="build_'+g.slot+'">交換パーツ</label><select id="build_'+g.slot+'" onchange="setEngineBuild(\''+g.slot+'\',this.value)">'+g.items.map(p=>'<option value="'+p.id+'" '+(p.id===active.id?"selected":"")+'>'+p.name+(p.price?" · ¥"+p.price.toLocaleString("ja-JP"):" · 標準")+'</option>').join("")+'</select><p class="tiny muted">'+active.brand+' · '+active.desc+'</p><div class="tiny">出力 '+(active.power>=1?"+":"") +((active.power-1)*100).toFixed(1)+'% / トルク '+((active.torque-1)*100>=0?"+":"")+((active.torque-1)*100).toFixed(1)+'% / 耐久 '+active.durability+'/100</div></div>'}).join("");
  const applied=apply(car);const summary=document.getElementById("engineBuildSummary");
- if(summary)summary.textContent="搭載パーツ "+CATALOG.length+" 系統\n推定エンジン耐久指数 "+applied.engineBuildStats.durability+"/100\n出力補正 ×"+applied.engineBuildStats.powerFactor.toFixed(3)+"\nトルク補正 ×"+applied.engineBuildStats.torqueFactor.toFixed(3);
+ if(summary)summary.textContent="搭載パーツ "+CATALOG.length+" 系統\n排気量 "+Math.round(applied.engine.displacement).toLocaleString("ja-JP")+" cc\n推定エンジン耐久指数 "+applied.engineBuildStats.durability+"/100\n出力補正 ×"+applied.engineBuildStats.powerFactor.toFixed(3)+"\nトルク補正 ×"+applied.engineBuildStats.torqueFactor.toFixed(3);
+ const geometry=geometryOf(car),geomHost=document.getElementById("engineGeometry");
+ if(geomHost)geomHost.innerHTML='<div class="card span12"><h2>DISPLACEMENT / GEOMETRY TUNER</h2><p class="tiny muted">ボア径・ストロークを変更すると排気量を幾何学式から再計算。元の車両スペックは保持し、変更値だけを車両ごとに保存します。</p><div class="metrics"><div class="metric"><b>'+geometry.cylinders+'</b><small>CYLINDERS · 推定/登録値</small></div><div class="metric"><b>'+geometry.baseBore.toFixed(2)+' × '+geometry.baseStroke.toFixed(2)+' mm</b><small>BASE BORE × STROKE</small></div><div class="metric"><b>'+Math.round(applied.engine.displacement).toLocaleString("ja-JP")+' cc</b><small>CURRENT DISPLACEMENT</small></div></div><div class="grid"><div class="card span6"><div class="row between"><label for="engineBore">ボア径 / BORE</label><output id="engineBoreValue">'+geometry.boreMm.toFixed(2)+' mm</output></div><input id="engineBore" type="range" min="'+(geometry.baseBore*.90).toFixed(2)+'" max="'+(geometry.baseBore*1.10).toFixed(2)+'" step="0.05" value="'+geometry.boreMm.toFixed(2)+'" oninput="previewEngineGeometry(\'boreMm\',this.value)"></div><div class="card span6"><div class="row between"><label for="engineStroke">ストローク / STROKE</label><output id="engineStrokeValue">'+geometry.strokeMm.toFixed(2)+' mm</output></div><input id="engineStroke" type="range" min="'+(geometry.baseStroke*.90).toFixed(2)+'" max="'+(geometry.baseStroke*1.10).toFixed(2)+'" step="0.05" value="'+geometry.strokeMm.toFixed(2)+'" oninput="previewEngineGeometry(\'strokeMm\',this.value)"></div></div><div class="actions"><button onclick="resetEngineGeometry()">純正ボア・ストロークに戻す</button></div><p class="tiny muted">※気筒数は登録エンジン情報から取得し、未登録時はエンジン形式/排気量から推定します。ボア・ストロークの変更可能範囲はゲーム内バランス用の±10%。実車の加工限界や適合を示すものではありません。</p></div>';
+
 }
+function saveGeometry(car,g){car.engineBuild=buildOf(car);car.engineBuild.geometryBase=car.engineBuild.geometryBase||{boreMm:g.baseBore,strokeMm:g.baseStroke,cylinders:g.cylinders};car.engineBuild.baseDisplacement=Number(car.engineBuild.baseDisplacement)||Number(car.engine.displacement)||1600;car.engineBuild.basePower=Number(car.engineBuild.basePower)||Number(car.engine.power)||1;car.engineBuild.baseTorque=Number(car.engineBuild.baseTorque)||Number(car.engine.torque)||1;car.engineBuild.geometry={boreMm:+g.boreMm.toFixed(2),strokeMm:+g.strokeMm.toFixed(2),cylinders:g.cylinders}}
+function previewGeometry(key,value){const car=root.selected&&root.selected();if(!car)return;const g=geometryOf(car);g[key]=Number(value);g[key]=clamp(g[key],g["base"+(key==="boreMm"?"Bore":"Stroke")]*.90,g["base"+(key==="boreMm"?"Bore":"Stroke")]*1.10);saveGeometry(car,g);const bore=document.getElementById("engineBore"),stroke=document.getElementById("engineStroke");if(bore&&key==="boreMm")document.getElementById("engineBoreValue").textContent=g.boreMm.toFixed(2)+" mm";if(stroke&&key==="strokeMm")document.getElementById("engineStrokeValue").textContent=g.strokeMm.toFixed(2)+" mm";const out=apply(car);const el=document.getElementById("engineBuildSummary");if(el)el.textContent="搭載パーツ "+CATALOG.length+" 系統\n排気量 "+Math.round(out.engine.displacement).toLocaleString("ja-JP")+" cc\n推定エンジン耐久指数 "+out.engineBuildStats.durability+"/100\n出力補正 ×"+out.engineBuildStats.powerFactor.toFixed(3)+"\nトルク補正 ×"+out.engineBuildStats.torqueFactor.toFixed(3);if(root.render)root.render();if(root.renderTuning)root.renderTuning();if(root.renderDyno&&document.getElementById("dyno")?.classList.contains("active"))root.renderDyno()}
+function resetGeometry(){const car=root.selected&&root.selected();if(!car)return;const g=geometryOf(car);g.boreMm=g.baseBore;g.strokeMm=g.baseStroke;saveGeometry(car,g);root.persist();render();if(root.render)root.render();if(root.renderTuning)root.renderTuning()}
 function set(slot,id){const car=root.selected&&root.selected();const group=CATALOG.find(g=>g.slot===slot);if(!car||!group||!group.items.some(p=>p.id===id))return;car.engineBuild=buildOf(car);car.engineBuild[slot]=id;root.persist();render();if(root.render)root.render();if(root.renderTuning)root.renderTuning();if(root.renderDyno&&document.getElementById("dyno")?.classList.contains("active"))root.renderDyno()}
 function reset(){const car=root.selected&&root.selected();if(!car)return;car.engineBuild={...defaults};root.persist();render();if(root.render)root.render();if(root.renderTuning)root.renderTuning()}
 root.EngineBuildLab={catalog:()=>CATALOG.map(g=>({...g,items:g.items.map(p=>({...p}))})),apply,render,set,reset,defaults:{...defaults}};
-root.setEngineBuild=set;root.resetEngineBuild=reset;root.renderEngineBuild=render;
+root.setEngineBuild=set;root.resetEngineBuild=reset;root.renderEngineBuild=render;root.previewEngineGeometry=previewGeometry;root.resetEngineGeometry=resetGeometry;
 })(window);
