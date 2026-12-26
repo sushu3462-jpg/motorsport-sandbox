@@ -67,6 +67,7 @@ wss.on("connection", ws => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return send(ws,"error",{message:"Invalid JSON message."}); }
     if (!msg || typeof msg.type !== "string") return send(ws,"error",{message:"Message type required."});
+    if (msg.type === "heartbeat") return send(ws,"heartbeat_ack",{});
     if (msg.type === "create_room") {
       leave(ws);
       let code = makeCode(); while (rooms.has(code)) code = makeCode();
