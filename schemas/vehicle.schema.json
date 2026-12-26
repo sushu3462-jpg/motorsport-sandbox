@@ -18,47 +18,196 @@
       "minLength": 1,
       "description": "Stable unique identifier. Re-importing the same ID updates that vehicle."
     },
-    "manufacturer": { "type": "string", "minLength": 1 },
-    "name": { "type": "string", "minLength": 1 },
-    "year": { "type": "integer", "minimum": 1886, "maximum": 2099 },
-    "grade": { "type": "string", "minLength": 1 },
-    "model": { "type": "string" },
-    "market": { "type": "string" },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1886,
+      "maximum": 2099
+    },
+    "grade": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string"
+    },
+    "market": {
+      "type": "string"
+    },
     "engine": {
       "type": "object",
-      "required": ["type", "displacement", "power", "torque"],
+      "required": [
+        "type",
+        "displacement",
+        "power",
+        "torque"
+      ],
       "properties": {
-        "type": { "type": "string", "minLength": 1 },
-        "displacement": { "type": "number", "exclusiveMinimum": 0 },
-        "power": { "type": "number", "exclusiveMinimum": 0 },
-        "torque": { "type": "number", "exclusiveMinimum": 0 }
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "displacement": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "power": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "torque": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "peakTorqueRpm": {
+          "type": "number",
+          "minimum": 500,
+          "maximum": 12000
+        }
       },
       "additionalProperties": true
     },
-    "weight": { "type": "number", "exclusiveMinimum": 100 },
+    "weight": {
+      "type": "number",
+      "exclusiveMinimum": 100
+    },
     "drivetrain": {
       "type": "string",
-      "enum": ["FF", "FR", "4WD", "MR", "RR"]
+      "enum": [
+        "FF",
+        "FR",
+        "4WD",
+        "MR",
+        "RR"
+      ]
     },
-    "transmission": { "type": "string" },
-    "fuel": { "type": "string" },
-    "notes": { "type": "string" },
-    "source": { "type": "string" },
+    "transmission": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "gearRatios": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10
+              },
+              "minItems": 1
+            },
+            "finalDrive": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "efficiency": {
+              "type": "number",
+              "minimum": 0.65,
+              "maximum": 0.98
+            },
+            "redline": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 15000
+            },
+            "idle": {
+              "type": "number",
+              "minimum": 300,
+              "maximum": 2500
+            },
+            "shiftTime": {
+              "type": "number",
+              "minimum": 0.08,
+              "maximum": 0.8
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "fuel": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
     "setup": {
       "type": "object",
       "properties": {
-        "ecu": { "type": "number" },
-        "boost": { "type": "number" },
-        "intake": { "type": "number" },
-        "exhaust": { "type": "number" },
-        "tires": { "type": "number" },
-        "suspension": { "type": "number" },
-        "brakes": { "type": "number" },
-        "aero": { "type": "number" },
-        "weight": { "type": "number" },
-        "finalDrive": { "type": "number" }
+        "ecu": {
+          "type": "number"
+        },
+        "boost": {
+          "type": "number"
+        },
+        "intake": {
+          "type": "number"
+        },
+        "exhaust": {
+          "type": "number"
+        },
+        "tires": {
+          "type": "number"
+        },
+        "suspension": {
+          "type": "number"
+        },
+        "brakes": {
+          "type": "number"
+        },
+        "aero": {
+          "type": "number"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "finalDrive": {
+          "type": "number"
+        }
       },
       "additionalProperties": false
+    },
+    "redline": {
+      "type": "number",
+      "minimum": 1000,
+      "maximum": 15000
+    },
+    "tireRadius": {
+      "type": "number",
+      "minimum": 0.15,
+      "maximum": 0.6
+    },
+    "rollingResistance": {
+      "type": "number",
+      "minimum": 0.005,
+      "maximum": 0.04
+    },
+    "aero": {
+      "type": "object",
+      "properties": {
+        "cdA": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1.5
+        }
+      },
+      "additionalProperties": true
     }
   },
   "additionalProperties": true
