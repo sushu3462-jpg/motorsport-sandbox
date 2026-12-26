@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: motorsport-sandbox-match
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
