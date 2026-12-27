@@ -28,7 +28,7 @@
       efficiency: clamp(num(custom.efficiency, 0.88), 0.65, 0.98),
       redline: clamp(num((car.engineTune && car.engineTune.revLimit) || custom.redline || car.redline, 6500), 1500, 15000),
       idle: clamp(num(custom.idle || car.idleRpm, 850), 300, 2500),
-      shiftTime: clamp(num(custom.shiftTime, 0.22), 0.08, 0.8)
+      shiftTime: clamp(num(custom.shiftTime, 0.22) * (1 - setupFor(car).shiftSpeed / 100), 0.08, 0.8)
     };
   }
 
@@ -38,7 +38,7 @@
       intake:clamp(num(raw.intake,0),-10,15), exhaust:clamp(num(raw.exhaust,0),-10,15),
       tires:clamp(num(raw.tires,0),-10,35), suspension:clamp(num(raw.suspension,0),-20,25),
       brakes:clamp(num(raw.brakes,0),-10,30), aero:clamp(num(raw.aero,0),-25,35),
-      weight:clamp(num(raw.weight,0),0,25), finalDrive:clamp(num(raw.finalDrive,0),-10,15) };
+      weight:clamp(num(raw.weight,0),0,25), finalDrive:clamp(num(raw.finalDrive,0),-10,15), tirePressure:clamp(num(raw.tirePressure,30),18,42), launchControl:clamp(num(raw.launchControl,3200),2500,6500), shiftSpeed:clamp(num(raw.shiftSpeed,0),-20,30) };
   }
 
   function torqueAt(rpm, car, setup, gearbox) {
@@ -70,7 +70,8 @@
     const mass = clamp(num(car.weight, 1300), 350, 5000) * (1 - clamp(setup.weight, 0, 25) / 100);
     const isAWD = String(car.drivetrain).toUpperCase().includes("4") || String(car.drivetrain).toUpperCase() === "AWD";
     const isRR = String(car.drivetrain).toUpperCase() === "RR";
-    const mu = clamp(1.02 + setup.tires / 100, 0.65, 1.65);
+    const pressureFactor = clamp(1.035 - Math.abs(setup.tirePressure - 30) * 0.0035, 0.94, 1.035);
+    const mu = clamp((1.02 + setup.tires / 100) * pressureFactor, 0.65, 1.65);
     const tractionFactor = isAWD ? 1.0 : (isRR ? 0.91 : 0.78);
     const cdA = clamp(num(car.aero && car.aero.cdA, 0.72) * (1 - setup.aero / 180), 0.35, 1.25);
     const radius = clamp(num(car.tireRadius, 0.315), 0.15, 0.6);
@@ -87,7 +88,7 @@
     let x = 0, v = 0, t = 0, rpm = 1100, gearIndex = 0, shiftRemaining = 0;
     let zeroTo100 = null, peakSpeed = 0, maxG = 0, lastGear = 0;
     const trace = options.trace ? [] : null;
-    const launchRpm = clamp(num(options.launchRpm, 3200), 1200, gear.redline * 0.8);
+    const launchRpm = clamp(num(options.launchRpm, num(car.setup && car.setup.launchControl, 3200)), 1200, gear.redline * 0.8);
     const launchBoost = num(options.launchBoost, 0.88);
     while (x < target && t < maxTime && v < 140) {
       const ratio = gear.ratios[Math.min(gearIndex, gear.ratios.length - 1)];
