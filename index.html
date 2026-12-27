@@ -179,34 +179,50 @@ function effectiveVehicle(c){let v=window.AftermarketLab?window.AftermarketLab.a
 function inferOriginCountry(make){const m=String(make||"").trim().toLowerCase();const groups={"Japan":["toyota","lexus","nissan","infiniti","honda","acura","mazda","subaru","mitsubishi","suzuki","daihatsu","isuzu","光岡","トヨタ","レクサス","日産","インフィニティ","ホンダ","アキュラ","マツダ","スバル","三菱","スズキ","ダイハツ","いすゞ"],"Germany":["bmw","mercedes-benz","mercedes","audi","volkswagen","vw","porsche","opel","smart","アルピナ","bmwアルピナ","メルセデス・ベンツ","フォルクスワーゲン","ポルシェ","アウディ","オペル"],"USA":["ford","chevrolet","cadillac","gmc","dodge","chrysler","jeep","tesla","リンカーン","フォード","シボレー","キャデラック","ジープ","テスラ"],"United Kingdom":["jaguar","land rover","mini","bentley","rolls-royce","aston martin","mclaren","ローバー","ジャガー","ランドローバー","ベントレー","ロールスロイス","アストンマーティン","マクラーレン"],"France":["renault","peugeot","citroen","アルピーヌ","ルノー","プジョー","シトロエン"],"Italy":["fiat","alfa romeo","lancia","ferrari","lamborghini","マセラティ","フィアット","アルファロメオ","フェラーリ","ランボルギーニ"],"Sweden":["volvo","saab","ボルボ","サーブ"],"South Korea":["hyundai","kia","genesis","ヒョンデ","ヒュンダイ","キア"],"Czech Republic":["skoda","シュコダ"],"Spain":["seat","セアト"]};for(const [country,makes] of Object.entries(groups))if(makes.includes(m))return country;return "国未設定"}function decadeFor(year){const y=Number(year);return Number.isFinite(y)?Math.floor(y/10)*10+"年代":"年代不明"}function renderGarageGroups(selectedCar,query=""){
  if(!state.cars.length)return '<div class="muted">まだ車両がありません。JSONをインポートするか、ジェネレーターで作成しよう！</div>';
  const q=String(query||"").trim().toLocaleLowerCase();
- const matches=c=>!q||[c.manufacturer,c.name,c.model,c.grade,c.year,c.originCountry,c.engine&&c.engine.type].some(v=>String(v??"").toLocaleLowerCase().includes(q));
- const tree={};
+ const matches=c=>!q||[c.manufacturer,c.name,c.model,c.grade,c.year,c.market,c.originCountry,c.country,c.engine&&c.engine.type].some(v=>String(v??"").toLocaleLowerCase().includes(q));
+ const root=new Map();
+ const add=(map,key)=>{if(!map.has(key))map.set(key,new Map());return map.get(key)};
+ const sorted=map=>[...map.keys()].sort((a,b)=>String(a).localeCompare(String(b),"ja",{numeric:true}));
  for(const c of state.cars){
   if(!matches(c))continue;
   const country=c.originCountry||c.country||inferOriginCountry(c.manufacturer);
   const make=c.manufacturer||"メーカー不明";
   const model=(c.name||"車名不明")+(c.model&&c.model!=="-"?" · "+c.model:"");
-  tree[country]??={};tree[country][make]??={};tree[country][make][model]??=[];
-  tree[country][make][model].push(c);
+  const year=String(c.year||"年式不明");
+  const grade=c.grade||"グレード不明";
+  const market=c.market||"市場未設定";
+  let node=add(root,country);node=add(node,make);node=add(node,model);node=add(node,year);node=add(node,grade);node=add(node,market);
+  if(!node.has("__cars"))node.set("__cars",[]);
+  node.get("__cars").push(c);
  }
- const countries=Object.keys(tree).sort((a,b)=>a.localeCompare(b,"ja"));
- if(!countries.length)return '<div class="notice">該当する車両がありません。検索ワードを変えてみてください。</div>';
- const count=items=>Object.values(items).reduce((n,v)=>n+(Array.isArray(v)?v.length:count(v)),0);
+ if(!root.size)return '<div class="notice">該当する車両がありません。検索ワードを変えてみてください。</div>';
+ const count=map=>{let n=0;for(const [k,v] of map){if(k==="__cars")n+=v.length;else n+=count(v)}return n};
  let html="";
- for(const country of countries){
-  const makes=tree[country],countryCount=count(makes);
-  html+='<details class="garage-country garage-fold" '+(q?'open':'')+'><summary class="garage-country-title">🌐 '+esc(country)+' <span class="garage-count">'+countryCount+' 台</span></summary>';
-  for(const make of Object.keys(makes).sort((a,b)=>a.localeCompare(b,"ja"))){
-   const models=makes[make],makeCount=count(models);
-   html+='<details class="garage-manufacturer garage-fold" '+(q?'open':'')+'><summary class="garage-manufacturer-title">🏭 '+esc(make)+' <span class="garage-count">'+makeCount+' 台</span></summary>';
-   for(const model of Object.keys(models).sort((a,b)=>a.localeCompare(b,"ja"))){
-    const cars=models[model].sort((a,b)=>Number(b.year)-Number(a.year)||String(a.grade||"").localeCompare(String(b.grade||""),"ja"));
-    html+='<details class="garage-model garage-fold" '+(q?'open':'')+'><summary class="garage-model-title">🚘 '+esc(model)+' <span class="garage-count">'+cars.length+' 台</span></summary><div class="car-list">';
-    for(const c of cars){
-     const p=carPerformance(c),cl=classFor(p.pi);
-     html+='<div class="car '+(selectedCar&&selectedCar.id===c.id?'selected':'')+'" onclick="selectCar(\''+esc(c.id)+'\')"><div class="car-top"><div class="car-name">'+esc(c.name)+'</div><span class="pill '+cl+'">'+cl+'</span></div><div class="muted tiny">'+esc(c.year)+' · '+esc(c.grade||"グレード不明")+' · '+esc(c.model||"")+'</div><div class="metrics"><div class="metric"><b>'+Math.round(p.power)+'</b><small>PS</small></div><div class="metric"><b>'+Math.round(p.weight)+'</b><small>KG</small></div><div class="metric"><b>'+p.pi+'</b><small>PI</small></div></div></div>';
+ const detail=(cls,label,icon,map,depth)=>{const n=count(map);html+='<details class="'+cls+' garage-fold" '+(q?'open':'')+'><summary>'+icon+' '+esc(label)+' <span class="garage-count">'+n+' 台</span></summary>';};
+ for(const country of sorted(root)){
+  const makes=root.get(country);detail("garage-country",country,"🌐",makes,0);
+  for(const make of sorted(makes)){
+   const models=makes.get(make);detail("garage-manufacturer",make,"🏭",models,1);
+   for(const model of sorted(models)){
+    const years=models.get(model);detail("garage-model",model,"🚘",years,2);
+    for(const year of sorted(years)){
+     const grades=years.get(year);detail("garage-year",year,"📅",grades,3);
+     for(const grade of sorted(grades)){
+      const markets=grades.get(grade);detail("garage-grade",grade,"🏷️",markets,4);
+      for(const market of sorted(markets)){
+       const leaf=markets.get(market),cars=leaf.get("__cars")||[];
+       html+='<details class="garage-market garage-fold" '+(q?'open':'')+'><summary>🌎 '+esc(market)+' <span class="garage-count">'+cars.length+' 台</span></summary><div class="car-list">';
+       for(const c of cars){
+        const p=carPerformance(c),cl=classFor(p.pi);
+        html+='<div class="car '+(selectedCar&&selectedCar.id===c.id?'selected':'')+'" onclick="selectCar(\''+esc(c.id)+'\')"><div class="car-top"><div class="car-name">'+esc(c.name)+'</div><span class="pill '+cl+'">'+cl+'</span></div><div class="muted tiny">'+esc(c.year)+' · '+esc(c.grade||"グレード不明")+' · '+esc(c.market||"市場未設定")+' · '+esc(c.model||"")+'</div><div class="metrics"><div class="metric"><b>'+Math.round(p.power)+'</b><small>PS</small></div><div class="metric"><b>'+Math.round(p.weight)+'</b><small>KG</small></div><div class="metric"><b>'+p.pi+'</b><small>PI</small></div></div></div>';
+       }
+       html+='</div></details>';
+      }
+      html+='</details>';
+     }
+     html+='</details>';
     }
-    html+='</div></details>';
+    html+='</details>';
    }
    html+='</details>';
   }
