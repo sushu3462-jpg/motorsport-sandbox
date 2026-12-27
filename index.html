@@ -167,7 +167,7 @@ const STORAGE_KEY="motorsportSandbox.v1";
 const DEFAULT_SETUP={ecu:0,boost:0,intake:0,exhaust:0,tires:0,suspension:0,brakes:0,aero:0,weight:0,finalDrive:0};
 const PARAMS=[
 ["ecu","ECU tune",-3,8,"%"],["boost","Boost / engine tune",-5,15,"%"],["intake","Intake",-2,4,"%"],["exhaust","Exhaust",-2,5,"%"],
-["tires","Tire grip",0,20,"%"],["suspension","Suspension",-10,15,"%"],["brakes","Brake performance",0,20,"%"],["aero","Aerodynamic load",-10,20,"%"],["weight","Weight reduction",0,15,"%"],["finalDrive","Final drive",-10,15,"%"]
+["tires","Tire grip",0,20,"%"],["suspension","Suspension",-10,15,"%"],["brakes","Brake performance",0,20,"%"],["aero","Aerodynamic load",-10,20,"%"],["weight","Weight reduction",0,15,"%"],["finalDrive","Final drive",-10,15,"%"],["tirePressure","Tire pressure",18,42," PSI"],["launchControl","Launch control RPM",2500,6500," RPM"],["shiftSpeed","Shift speed",-20,30,"%"]
 ];
 let state=loadState(),selectedId=null,raceTimer=null,onlineSocket=null,onlineRoom=null,onlineReady=false,onlineVehicleSent=false,onlineHeartbeatTimer=null;function loadState(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.cars))return {...x,stats:x.stats||{rating:1000,wins:0,losses:0}}}catch(e){}return {cars:[],stats:{rating:1000,wins:0,losses:0}}}
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById("saveState").textContent="SAVED LOCALLY"}function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
